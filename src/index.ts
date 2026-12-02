@@ -2,7 +2,6 @@ import { createServer } from 'node:http';
 import './config/network.js';
 import 'dotenv/config';
 import express from 'express';
-import cors from 'cors';
 import docsRoutes from '@/docs/docsRoutes.js';
 import routes from '@/routes/routes.js';
 import { attachEducationCollaboration } from '@/features/education/educationRoutes.js';
@@ -12,7 +11,7 @@ import { auth } from './utils/auth.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import limiter from './config/rateLimiter.js';
-import { trustedOrigins } from './config/origins.js';
+import { apiCors } from './config/cors.js';
 import { startPaymentExpiry } from './features/event-payments/eventPaymentService.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -25,13 +24,7 @@ const shouldEnableApiDocs = process.env.ENABLE_API_DOCS === 'true';
 app.set('trust proxy', 1);
 app.use(limiter);
 app.use(express.json());
-app.use(
-   cors({
-      origin: trustedOrigins,
-      allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
-      credentials: true,
-   }),
-);
+app.use(apiCors);
 app.use(express.static(path.join(__dirname, '../public')));
 app.get('/api/auth/error', (_req, res) => {
    res.set('Cache-Control', 'no-store');

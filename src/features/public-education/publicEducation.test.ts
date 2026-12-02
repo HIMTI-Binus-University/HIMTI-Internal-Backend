@@ -1,9 +1,52 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import express from 'express';
+import { apiCors } from '@/config/cors.js';
 import { prisma } from '@/config/prisma.js';
 import router from './publicEducationRoutes.js';
 import { publicDocument } from './publicEducationService.js';
+
+test('Education origins can read only the public Education endpoints without credentials', async () => {
+   const app = express();
+   app.use(apiCors);
+   app.use((_req, res) => res.sendStatus(200));
+   const server = app.listen(0, '127.0.0.1');
+   await new Promise<void>((resolve) => server.once('listening', resolve));
+   const address = server.address();
+   assert.ok(address && typeof address !== 'string');
+   const base = `http://127.0.0.1:${address.port}`;
+   const education = 'https://dev-education.himtibinus.or.id';
+   const admin = 'https://dev-admin.himtibinus.or.id';
+
+   try {
+      const cases = [
+         ['/api/public/catalog', education, education, null],
+         ['/api/public/summaries/example', education, education, null],
+         ['/api/public/catalog', `${education}.example`, null, 'true'],
+         ['/api/auth/get-session', education, null, 'true'],
+         ['/api/internal/education/course-groups', education, null, 'true'],
+         ['/api/public/catalog', admin, admin, 'true'],
+      ] as const;
+      for (const [path, origin, allowOrigin, allowCredentials] of cases) {
+         const response = await fetch(`${base}${path}`, {
+            headers: { Origin: origin },
+         });
+         assert.equal(
+            response.headers.get('access-control-allow-origin'),
+            allowOrigin,
+         );
+         assert.equal(
+            response.headers.get('access-control-allow-credentials'),
+            allowCredentials,
+         );
+         await response.text();
+      }
+   } finally {
+      await new Promise<void>((resolve, reject) => {
+         server.close((error) => (error ? reject(error) : resolve()));
+      });
+   }
+});
 
 test('Tiptap converts stored Markdown without exposing unsafe URLs or raw HTML nodes', () => {
    const doc = publicDocument(
