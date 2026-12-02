@@ -13,6 +13,7 @@
       "build": "tsc && tsc-alias",
       "start": "node dist/index.js",
       "seed": "prisma db seed",
+      "seed:courses": "tsx prisma/seed-courses.ts",
       "seed:permissions": "tsx prisma/sync-permissions.ts",
       "seed:election": "node prisma/seed-election.mjs"
    },
