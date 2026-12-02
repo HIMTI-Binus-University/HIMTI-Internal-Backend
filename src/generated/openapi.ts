@@ -928,6 +928,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/himti-kit/attendees/bulk-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upsert TECHNO attendees by NIM */
+        post: operations["bulkImportHimtiKitAttendees"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/himti-kit/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List learning materials (HIMTI Kit session or admin session) */
+        get: operations["listHimtiKitResources"];
+        put?: never;
+        post: operations["createHimtiKitResource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/himti-kit/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteHimtiKitResource"];
+        options?: never;
+        head?: never;
+        patch: operations["updateHimtiKitResource"];
+        trace?: never;
+    };
+    "/api/himti-kit/resources/bulk-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import learning materials in one transaction. Titles that already exist are skipped. */
+        post: operations["bulkImportHimtiKitResources"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/himti-kit/software": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List software (HIMTI Kit session or admin session) */
+        get: operations["listHimtiKitSoftware"];
+        put?: never;
+        post: operations["createHimtiKitSoftware"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/himti-kit/software/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteHimtiKitSoftware"];
+        options?: never;
+        head?: never;
+        patch: operations["updateHimtiKitSoftware"];
+        trace?: never;
+    };
+    "/api/himti-kit/software/bulk-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import software in one transaction. Names that already exist are skipped. */
+        post: operations["bulkImportHimtiKitSoftware"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/internal/education/course-groups": {
         parameters: {
             query?: never;
@@ -992,6 +1109,38 @@ export interface paths {
         patch: operations["updateEducationResponsi"];
         trace?: never;
     };
+    "/api/internal/education/responsi/{responsiId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveEducationResponsi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/responsi/{responsiId}/editors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["assignEducationResponsiEditors"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/internal/education/responsi/{responsiId}/versions": {
         parameters: {
             query?: never;
@@ -1000,6 +1149,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listEducationResponsiVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/responsi/{responsiId}/versions/{versionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreEducationResponsiVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/responsi/editor-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEducationResponsiEditorCandidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6956,6 +7137,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public Education resources */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Complete public catalog without document bodies */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationCatalog"];
+                    };
+                };
+                /** @description Rate limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Could not load resources */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/education/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPublicEducationSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/summaries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a published summary */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Read-only Tiptap 3 document and metadata */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationSummary"];
+                    };
+                };
+                /** @description Invalid summary ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Summary does not exist or is not public */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Rate limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Could not load resources */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/role": {
         parameters: {
             query?: never;
@@ -9244,6 +9569,29 @@ export interface components {
             status: "fail" | "error";
             success?: boolean;
         };
+        BulkImportHimtiKitAttendeesBody: {
+            attendees: {
+                name: string;
+                nim: string;
+            }[];
+        };
+        BulkImportHimtiKitResourcesBody: {
+            resources: {
+                coverImageUrl?: string | null;
+                description?: string;
+                downloadUrl: string;
+                majors: ("COMPUTER_SCIENCE" | "MOBILE_APPLICATION_AND_TECHNOLOGY" | "GAME_APPLICATION_AND_TECHNOLOGY" | "DATA_SCIENCE" | "CYBER_SECURITY" | "COMPUTER_SCIENCE_AND_MATHEMATICS" | "COMPUTER_SCIENCE_AND_STATISTIC" | "COMPUTER_SCIENCE_SOFTWARE_ENGINEERING" | "ARTIFICIAL_INTELLIGENCE" | "DIGITAL_PSYCHOLOGY")[];
+                title: string;
+            }[];
+        };
+        BulkImportHimtiKitSoftwareBody: {
+            software: {
+                coverImageUrl?: string | null;
+                description: string;
+                downloadUrl: string;
+                name: string;
+            }[];
+        };
         CompleteProfileRequest: {
             affiliation?: string;
             department?: string;
@@ -9269,6 +9617,19 @@ export interface components {
             universityId?: string;
             universityName?: string;
         };
+        CreateHimtiKitResourceBody: {
+            coverImageUrl?: string | null;
+            description?: string;
+            downloadUrl: string;
+            majors: ("COMPUTER_SCIENCE" | "MOBILE_APPLICATION_AND_TECHNOLOGY" | "GAME_APPLICATION_AND_TECHNOLOGY" | "DATA_SCIENCE" | "CYBER_SECURITY" | "COMPUTER_SCIENCE_AND_MATHEMATICS" | "COMPUTER_SCIENCE_AND_STATISTIC" | "COMPUTER_SCIENCE_SOFTWARE_ENGINEERING" | "ARTIFICIAL_INTELLIGENCE" | "DIGITAL_PSYCHOLOGY")[];
+            title: string;
+        };
+        CreateHimtiKitSoftwareBody: {
+            coverImageUrl?: string | null;
+            description: string;
+            downloadUrl: string;
+            name: string;
+        };
         CreateMembershipPeriodRequest: {
             id: string;
             label: string;
@@ -9292,6 +9653,7 @@ export interface components {
             description: string;
             /** Format: date-time */
             endsAt: string;
+            isPublic?: boolean;
             location: string;
             meetingUrl: string;
             registrationUrl: string;
@@ -9377,9 +9739,15 @@ export interface components {
         EducationCourseGroupListResponse: {
             data: {
                 code: string | null;
+                counts: {
+                    schedules: number;
+                    summaries: number;
+                    videos: number;
+                };
                 description?: string | null;
                 id: string;
                 name: string;
+                semester?: number | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "INACTIVE";
             }[];
@@ -9390,6 +9758,7 @@ export interface components {
                 description?: string | null;
                 id: string;
                 name: string;
+                semester?: number | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "INACTIVE";
             };
@@ -9398,6 +9767,7 @@ export interface components {
             code?: string | null;
             description?: string | null;
             name: string;
+            semester?: number | null;
         };
         EducationCreateResponsiBody: {
             academicPeriod: string;
@@ -9422,10 +9792,17 @@ export interface components {
         EducationResponsiDetailResponse: {
             data: {
                 academicPeriod: string;
+                approvedById?: string | null;
+                collaborationRevision?: number;
                 content: string;
                 course: string;
                 courseId: string;
                 createdAt: string;
+                editorIds?: string[];
+                editors?: {
+                    id: string;
+                    name: string;
+                }[];
                 examType: string;
                 id: string;
                 lastUpdated: string;
@@ -9463,11 +9840,16 @@ export interface components {
         };
         EducationResponsiVersionListResponse: {
             data: {
+                author: string | null;
                 content: string;
                 createdAt: string;
                 createdBy: string | null;
+                editorIds: string[];
+                editorNames: string[];
                 id: string;
                 responsiId: string;
+                reviewerId: string | null;
+                reviewerName: string | null;
                 /** @enum {string} */
                 status: "DRAFT" | "UNDER_REVIEW" | "PUBLISHED" | "ARCHIVED";
                 version: string;
@@ -9477,6 +9859,7 @@ export interface components {
             code?: string | null;
             description?: string | null;
             name?: string;
+            semester?: number | null;
             /** @enum {string} */
             status?: "ACTIVE" | "INACTIVE";
         };
@@ -10167,6 +10550,41 @@ export interface components {
             timestamp: string;
             uptime: number;
         };
+        HimtiKitBulkImportResult: {
+            skipped: {
+                key: string;
+                reason: string;
+                /** @description 1-based row in the payload */
+                row: number;
+            }[];
+            totalCreated: number;
+            totalSkipped: number;
+            totalSubmitted: number;
+        };
+        HimtiKitResource: {
+            coverImageUrl: string | null;
+            createdAt: string;
+            description: string | null;
+            downloadUrl: string;
+            id: string;
+            /**
+             * @description First entry of majors. Kept for older clients; use majors.
+             * @enum {string|null}
+             */
+            major: "COMPUTER_SCIENCE" | "MOBILE_APPLICATION_AND_TECHNOLOGY" | "GAME_APPLICATION_AND_TECHNOLOGY" | "DATA_SCIENCE" | "CYBER_SECURITY" | "COMPUTER_SCIENCE_AND_MATHEMATICS" | "COMPUTER_SCIENCE_AND_STATISTIC" | "COMPUTER_SCIENCE_SOFTWARE_ENGINEERING" | "ARTIFICIAL_INTELLIGENCE" | "DIGITAL_PSYCHOLOGY" | null;
+            majors: ("COMPUTER_SCIENCE" | "MOBILE_APPLICATION_AND_TECHNOLOGY" | "GAME_APPLICATION_AND_TECHNOLOGY" | "DATA_SCIENCE" | "CYBER_SECURITY" | "COMPUTER_SCIENCE_AND_MATHEMATICS" | "COMPUTER_SCIENCE_AND_STATISTIC" | "COMPUTER_SCIENCE_SOFTWARE_ENGINEERING" | "ARTIFICIAL_INTELLIGENCE" | "DIGITAL_PSYCHOLOGY")[];
+            title: string;
+            updatedAt: string | null;
+        };
+        HimtiKitSoftware: {
+            coverImageUrl: string | null;
+            createdAt: string;
+            description: string;
+            downloadUrl: string;
+            id: string;
+            name: string;
+            updatedAt: string | null;
+        };
         LinkWorkspace: {
             _count: {
                 links: number;
@@ -10517,6 +10935,71 @@ export interface components {
             /** @enum {string} */
             msg: "success";
         };
+        PublicEducationCatalog: {
+            courses: {
+                code: string;
+                description: string;
+                id: string;
+                name: string;
+                semester: number;
+            }[];
+            events: {
+                courseId: string;
+                description: string;
+                /** Format: date-time */
+                endsAt: string;
+                id: string;
+                location: string;
+                quota?: number;
+                recordingUrl?: string;
+                /** Format: date-time */
+                startsAt: string;
+                title: string;
+                /** @enum {string} */
+                type: "Study Club" | "Responsi";
+            }[];
+            summaries: {
+                academicPeriod: string;
+                contributors: {
+                    displayName: string;
+                    id: string;
+                }[];
+                courseId: string;
+                /** @enum {string} */
+                examType: "Mid Exam" | "Final Exam";
+                id: string;
+                semester: number;
+                title: string;
+            }[];
+        };
+        PublicEducationError: {
+            error: {
+                code: string;
+                message: string;
+            };
+        };
+        PublicEducationSummary: {
+            academicPeriod: string;
+            content: {
+                content: ({
+                    type: string;
+                } & {
+                    [key: string]: unknown;
+                })[];
+                /** @enum {string} */
+                type: "doc";
+            };
+            contributors: {
+                displayName: string;
+                id: string;
+            }[];
+            courseId: string;
+            /** @enum {string} */
+            examType: "Mid Exam" | "Final Exam";
+            id: string;
+            semester: number;
+            title: string;
+        };
         RegistrationOptionsResponse: {
             data: {
                 binusRegions: {
@@ -10615,6 +11098,7 @@ export interface components {
                 endsAt: string;
                 id: string;
                 isDemo: boolean;
+                isPublic?: boolean;
                 location: string;
                 meetingUrl: string;
                 registrationUrl: string;
@@ -10643,6 +11127,7 @@ export interface components {
                 endsAt: string;
                 id: string;
                 isDemo: boolean;
+                isPublic?: boolean;
                 location: string;
                 meetingUrl: string;
                 registrationUrl: string;
@@ -10653,6 +11138,19 @@ export interface components {
                 type: "Study Club" | "Responsi";
                 updatedAt: string;
             };
+        };
+        UpdateHimtiKitResourceBody: {
+            coverImageUrl?: string | null;
+            description?: string;
+            downloadUrl?: string;
+            majors?: ("COMPUTER_SCIENCE" | "MOBILE_APPLICATION_AND_TECHNOLOGY" | "GAME_APPLICATION_AND_TECHNOLOGY" | "DATA_SCIENCE" | "CYBER_SECURITY" | "COMPUTER_SCIENCE_AND_MATHEMATICS" | "COMPUTER_SCIENCE_AND_STATISTIC" | "COMPUTER_SCIENCE_SOFTWARE_ENGINEERING" | "ARTIFICIAL_INTELLIGENCE" | "DIGITAL_PSYCHOLOGY")[];
+            title?: string;
+        };
+        UpdateHimtiKitSoftwareBody: {
+            coverImageUrl?: string | null;
+            description?: string;
+            downloadUrl?: string;
+            name?: string;
         };
         UpdateMembershipPeriodRequest: {
             label: string;
@@ -10699,6 +11197,7 @@ export interface components {
             description?: string;
             /** Format: date-time */
             endsAt?: string;
+            isPublic?: boolean;
             location?: string;
             meetingUrl?: string;
             registrationUrl?: string;
@@ -11612,6 +12111,512 @@ export interface operations {
             };
         };
     };
+    bulkImportHimtiKitAttendees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkImportHimtiKitAttendeesBody"];
+            };
+        };
+        responses: {
+            /** @description Import summary. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            totalCreated: number;
+                            totalDuplicatesInPayload: number;
+                            totalSubmitted: number;
+                            totalUpdated: number;
+                        };
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listHimtiKitResources: {
+        parameters: {
+            query?: {
+                search?: string;
+                major?: "COMPUTER_SCIENCE" | "MOBILE_APPLICATION_AND_TECHNOLOGY" | "GAME_APPLICATION_AND_TECHNOLOGY" | "DATA_SCIENCE" | "CYBER_SECURITY" | "COMPUTER_SCIENCE_AND_MATHEMATICS" | "COMPUTER_SCIENCE_AND_STATISTIC" | "COMPUTER_SCIENCE_SOFTWARE_ENGINEERING" | "ARTIFICIAL_INTELLIGENCE" | "DIGITAL_PSYCHOLOGY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Learning materials. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitResource"][];
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    createHimtiKitResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHimtiKitResourceBody"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitResource"];
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteHimtiKitResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateHimtiKitResource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHimtiKitResourceBody"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitResource"];
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Resource not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    bulkImportHimtiKitResources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkImportHimtiKitResourcesBody"];
+            };
+        };
+        responses: {
+            /** @description Import summary. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitBulkImportResult"];
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listHimtiKitSoftware: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Software entries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitSoftware"][];
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    createHimtiKitSoftware: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHimtiKitSoftwareBody"];
+            };
+        };
+        responses: {
+            /** @description Created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitSoftware"];
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteHimtiKitSoftware: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Software not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateHimtiKitSoftware: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHimtiKitSoftwareBody"];
+            };
+        };
+        responses: {
+            /** @description Updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitSoftware"];
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Software not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    bulkImportHimtiKitSoftware: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkImportHimtiKitSoftwareBody"];
+            };
+        };
+        responses: {
+            /** @description Import summary. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HimtiKitBulkImportResult"];
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation error. Bulk imports list one error per row as `resources.<index>.<field>`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_himti_kit permission required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listEducationCourseGroups: {
         parameters: {
             query?: never;
@@ -11621,7 +12626,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Course groups available to Education. */
+            /** @description Course groups with totals for all linked summaries, sessions, and videos. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -11967,6 +12972,119 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Review required, unsaved edits, or concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    approveEducationResponsi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                responsiId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Summary updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationResponsiDetailResponse"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description review_education_summary or manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Summary not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid status or concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assignEducationResponsiEditors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                responsiId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    editorIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Summary updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationResponsiDetailResponse"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Summary not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid status or concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listEducationResponsiVersions: {
@@ -11998,6 +13116,91 @@ export interface operations {
             };
             /** @description Responsi not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    restoreEducationResponsiVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                responsiId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published Markdown restored into review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationResponsiDetailResponse"];
+                };
+            };
+            /** @description manage_education permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Published summary version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listEducationResponsiEditorCandidates: {
+        parameters: {
+            query: {
+                search: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active education editors matching the search */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid search */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12247,13 +13450,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Session integration is not available */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
         };
     };
     createEducationVideo: {
@@ -12299,8 +13495,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Session integration is not available */
-            503: {
+            /** @description Session no longer available */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12342,22 +13538,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Video or session not found */
+            /** @description Video not found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session no longer available */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session integration is not available */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12397,22 +13579,8 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Video or session not found */
+            /** @description Video not found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session no longer available */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session integration is not available */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12467,13 +13635,6 @@ export interface operations {
             };
             /** @description Session no longer available */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Session integration is not available */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16666,6 +17827,71 @@ export interface operations {
             };
             /** @description Proof exceeds 1572864 bytes. */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicEducationSessions: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                courseId?: string;
+                from?: string;
+                to?: string;
+                view?: "all" | "upcoming" | "recent-recordings";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public session details and published recordings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            capacity: number | null;
+                            course: {
+                                id: string;
+                                name: string;
+                            };
+                            courseId: string;
+                            description: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            id: string;
+                            location: string;
+                            registrationUrl: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            /** @enum {string} */
+                            type: "Study Club" | "Responsi";
+                            videos: {
+                                id: string;
+                                title: string;
+                                youtubeUrl: string;
+                            }[];
+                        }[];
+                        pagination: {
+                            limit: number;
+                            page: number;
+                            total: number;
+                            totalPages: number;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid query */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

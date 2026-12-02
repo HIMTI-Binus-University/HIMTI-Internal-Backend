@@ -33,6 +33,31 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
       UpdateCourseGroupSchema,
    );
 
+   registry.registerPath({
+      method: 'get',
+      path: '/api/internal/education/responsi/editor-candidates',
+      operationId: 'listEducationResponsiEditorCandidates',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: { query: z.object({ search: z.string().min(2).max(100) }) },
+      responses: {
+         200: {
+            description: 'Active education editors matching the search',
+            content: {
+               'application/json': {
+                  schema: z.object({
+                     data: z.array(
+                        z.object({ id: z.string(), name: z.string() }),
+                     ),
+                  }),
+               },
+            },
+         },
+         400: { description: 'Invalid search' },
+         403: { description: 'manage_education required' },
+      },
+   });
+
    // Responsi Responses and Bodies
    const ResponsiListResponse = registry.register(
       'EducationResponsiListResponse',
@@ -64,7 +89,8 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
       security: [{ sessionCookie: [] }],
       responses: {
          200: {
-            description: 'Course groups available to Education.',
+            description:
+               'Course groups with totals for all linked summaries, sessions, and videos.',
             content: {
                'application/json': { schema: CourseGroupListResponse },
             },
@@ -246,6 +272,9 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
          400: { description: 'Validation error' },
          403: { description: 'manage_education permission required' },
          404: { description: 'Responsi not found' },
+         409: {
+            description: 'Review required, unsaved edits, or concurrent update',
+         },
       },
    });
 
@@ -294,6 +323,77 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
          },
          403: { description: 'manage_education permission required' },
          404: { description: 'Responsi not found' },
+      },
+   });
+   registry.registerPath({
+      method: 'post',
+      path: '/api/internal/education/responsi/{responsiId}/versions/{versionId}/restore',
+      operationId: 'restoreEducationResponsiVersion',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: {
+         params: z.object({ responsiId: z.string(), versionId: z.string() }),
+      },
+      responses: {
+         200: {
+            description: 'Published Markdown restored into review.',
+            content: { 'application/json': { schema: ResponsiDetailResponse } },
+         },
+         403: { description: 'manage_education permission required' },
+         404: { description: 'Published summary version not found' },
+         409: { description: 'Concurrent update' },
+      },
+   });
+   registry.registerPath({
+      method: 'post',
+      path: '/api/internal/education/responsi/{responsiId}/approve',
+      operationId: 'approveEducationResponsi',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: {
+         params: z.object({ responsiId: z.string() }),
+      },
+      responses: {
+         200: {
+            description: 'Summary updated',
+            content: { 'application/json': { schema: ResponsiDetailResponse } },
+         },
+         400: { description: 'Invalid input' },
+         403: {
+            description:
+               'review_education_summary or manage_education required',
+         },
+         404: { description: 'Summary not found' },
+         409: { description: 'Invalid status or concurrent update' },
+      },
+   });
+
+   registry.registerPath({
+      method: 'put',
+      path: '/api/internal/education/responsi/{responsiId}/editors',
+      operationId: 'assignEducationResponsiEditors',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: {
+         params: z.object({ responsiId: z.string() }),
+         body: {
+            required: true,
+            content: {
+               'application/json': {
+                  schema: z.object({ editorIds: z.array(z.string()).max(100) }),
+               },
+            },
+         },
+      },
+      responses: {
+         200: {
+            description: 'Summary updated',
+            content: { 'application/json': { schema: ResponsiDetailResponse } },
+         },
+         400: { description: 'Invalid input' },
+         403: { description: 'manage_education required' },
+         404: { description: 'Summary not found' },
+         409: { description: 'Invalid status or concurrent update' },
       },
    });
 };

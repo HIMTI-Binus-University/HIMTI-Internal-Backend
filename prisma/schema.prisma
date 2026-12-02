@@ -298,6 +298,7 @@ model User {
   sessions     Session[]
   accounts     Account[]
   userHasRoles UserHasRole[]
+  responsiEditorAssignments ResponsiEditor[]
 
   // Event relations are inverse declarations only; they do not alter users.
   createdEvents                  Event[]                     @relation("EventCreator")
@@ -344,11 +345,13 @@ model Course {
   name      String    @unique @db.VarChar(255)
   code      String?   @unique @db.VarChar(50)
   description String?   @db.Text
+  semester  Int?
   status    Status    @default(ACTIVE)
   createdAt DateTime  @default(now()) @db.Timestamp(0)
   updatedAt DateTime? @updatedAt
 
   responsies Responsi[]
+  summaryPublications ResponsiPublication[]
   studyClubSessions StudyClubSession[]
 
   @@map("courses")
@@ -370,14 +373,45 @@ model Responsi {
 
   course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
   versions ResponsiVersion[]
+  publication ResponsiPublication?
+  editors ResponsiEditor[]
+  approvedById String?
+  collaborationState Bytes?
+  collaborationRevision Int @default(0)
 
   @@map("responsies")
+}
+
+model ResponsiPublication {
+  id String @id
+  courseId String
+  title String @db.VarChar(255)
+  academicPeriod String @db.VarChar(50)
+  examType String @db.VarChar(50)
+  content String @db.Text
+  summary Responsi @relation(fields: [id], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("responsi_publications")
+}
+
+model ResponsiEditor {
+  responsiId String
+  userId String
+  responsi Responsi @relation(fields: [responsiId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([responsiId, userId])
+  @@index([userId])
+  @@map("responsi_editors")
 }
 
 model EducationVideo {
   id             String               @id @default(nanoid())
   title          String               @db.VarChar(255)
   sessionId      String
+  session StudyClubSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   youtubeUrl     String               @db.Text
   youtubeVideoId String               @db.VarChar(11)
   status         EducationVideoStatus @default(DRAFT)
@@ -395,6 +429,8 @@ model ResponsiVersion {
   version    String         @db.VarChar(20)
   content    String         @db.Text
   status     ResponsiStatus
+  reviewerId String?
+  editorIds String[] @default([])
   createdBy  String?        @db.VarChar(255)
   createdAt  DateTime       @default(now()) @db.Timestamp(0)
 
@@ -416,12 +452,14 @@ model StudyClubSession {
   registrationUrl String   @default("") @db.VarChar(2048)
   capacity        Int?
   isDemo          Boolean  @default(false)
+  isPublic        Boolean  @default(false)
   createdBy       String   @db.VarChar(100)
   updatedBy       String   @db.VarChar(100)
   createdAt       DateTime @default(now()) @db.Timestamp(0)
   updatedAt       DateTime @updatedAt
 
   course Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  videos EducationVideo[]
 
   @@index([courseId, startsAt])
   @@index([endsAt, startsAt])
