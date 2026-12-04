@@ -159,6 +159,8 @@ export const publicEducationService = {
                endsAt: event.endsAt.toISOString(),
                location: event.location,
                description: event.description,
+               meetingUrl: safeUrl(event.meetingUrl),
+               registrationUrl: safeUrl(event.registrationUrl),
                quota: event.capacity ?? undefined,
                recordingUrl:
                   videoId && /^[\w-]{11}$/.test(videoId)

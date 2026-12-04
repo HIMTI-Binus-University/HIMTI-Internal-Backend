@@ -45,6 +45,8 @@ export const publicEducationRepository = {
                         startsAt: true,
                         endsAt: true,
                         location: true,
+                        meetingUrl: true,
+                        registrationUrl: true,
                         capacity: true,
                         videos: {
                            where: { status: 'PUBLISHED' },

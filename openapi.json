@@ -5704,11 +5704,19 @@
                         "location": {
                            "type": "string"
                         },
+                        "meetingUrl": {
+                           "format": "uri",
+                           "type": "string"
+                        },
                         "quota": {
                            "minimum": 0,
                            "type": "integer"
                         },
                         "recordingUrl": {
+                           "type": "string"
+                        },
+                        "registrationUrl": {
+                           "format": "uri",
                            "type": "string"
                         },
                         "startsAt": {
@@ -29331,7 +29339,7 @@
                         }
                      }
                   },
-                  "description": "Complete public catalog without document bodies"
+                  "description": "Public catalog with available session links, without document bodies"
                },
                "429": {
                   "content": {
