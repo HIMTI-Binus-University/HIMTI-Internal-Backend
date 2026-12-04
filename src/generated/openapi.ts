@@ -7154,7 +7154,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Complete public catalog without document bodies */
+                /** @description Public catalog with available session links, without document bodies */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -10950,8 +10950,12 @@ export interface components {
                 endsAt: string;
                 id: string;
                 location: string;
+                /** Format: uri */
+                meetingUrl?: string;
                 quota?: number;
                 recordingUrl?: string;
+                /** Format: uri */
+                registrationUrl?: string;
                 /** Format: date-time */
                 startsAt: string;
                 title: string;

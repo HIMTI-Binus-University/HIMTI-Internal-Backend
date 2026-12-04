@@ -34,7 +34,7 @@ export function registerPublicEducationDocs(registry: OpenAPIRegistry) {
             200: {
                description: detail
                   ? 'Read-only Tiptap 3 document and metadata'
-                  : 'Complete public catalog without document bodies',
+                  : 'Public catalog with available session links, without document bodies',
                content: {
                   'application/json': { schema: detail ? summary : catalog },
                },

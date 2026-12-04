@@ -123,6 +123,16 @@ test(
                { ...summary, id: `${key}-hidden`, courseId: `${key}-hidden` },
             ],
          });
+         await prisma.responsiPublication.create({
+            data: {
+               id: key,
+               courseId: key,
+               title: summary.title,
+               academicPeriod: summary.academicPeriod,
+               examType: summary.examType,
+               content,
+            },
+         });
          const session = {
             title: 'Session',
             courseId: key,
@@ -131,12 +141,25 @@ test(
             endsAt: new Date('2026-11-23T20:00:00Z'),
             createdBy: 'Private user',
             updatedBy: 'Private user',
-            meetingUrl: 'https://example.org/private',
+            meetingUrl: 'https://zoom.us/j/123456789?pwd=meeting-passcode',
             registrationUrl: 'https://example.org/registrants',
          };
          await prisma.studyClubSession.createMany({
             data: [
                { ...session, id: key, isPublic: true },
+               {
+                  ...session,
+                  id: `${key}-partial`,
+                  isPublic: true,
+                  meetingUrl: '',
+               },
+               {
+                  ...session,
+                  id: `${key}-unsafe`,
+                  isPublic: true,
+                  meetingUrl: 'https://user:password@example.org/meeting',
+                  registrationUrl: 'http://example.org/register',
+               },
                { ...session, id: `${key}-private` },
                { ...session, id: `${key}-demo`, isPublic: true, isDemo: true },
             ],
@@ -173,20 +196,31 @@ test(
                contributors: [],
             },
          ]);
+         const eventMetadata = {
+            title: 'Session',
+            courseId: key,
+            type: 'Responsi',
+            startsAt: '2026-11-23T19:00:00.000Z',
+            endsAt: '2026-11-23T20:00:00.000Z',
+            location: '',
+            description: '',
+         };
          assert.deepEqual(
             events.filter((row: { id: string }) => row.id.startsWith(key)),
             [
                {
+                  ...eventMetadata,
                   id: key,
-                  title: 'Session',
-                  courseId: key,
-                  type: 'Responsi',
-                  startsAt: '2026-11-23T19:00:00.000Z',
-                  endsAt: '2026-11-23T20:00:00.000Z',
-                  location: '',
-                  description: '',
+                  meetingUrl: session.meetingUrl,
+                  registrationUrl: session.registrationUrl,
                   recordingUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
                },
+               {
+                  ...eventMetadata,
+                  id: `${key}-partial`,
+                  registrationUrl: session.registrationUrl,
+               },
+               { ...eventMetadata, id: `${key}-unsafe` },
             ],
          );
          const detail = await fetch(`${base}/summaries/${key}`);
@@ -196,10 +230,13 @@ test(
             content: publicDocument(content),
          });
          assert.equal((await fetch(`${base}/summaries/bad.id`)).status, 400);
-         await prisma.responsi.update({
-            where: { id: key },
-            data: { status: 'ARCHIVED' },
-         });
+         await prisma.$transaction([
+            prisma.responsi.update({
+               where: { id: key },
+               data: { status: 'ARCHIVED' },
+            }),
+            prisma.responsiPublication.delete({ where: { id: key } }),
+         ]);
          for (const id of [
             key,
             `${key}-draft`,

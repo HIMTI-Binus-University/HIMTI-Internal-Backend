@@ -22,6 +22,8 @@ export const publicSummaryMetadataSchema = z.object({
    contributors: z.array(z.object({ id, displayName: title })),
 });
 
+const sessionLink = z.url({ protocol: /^https$/ }).optional();
+
 export const publicEventSchema = z
    .object({
       id,
@@ -32,6 +34,8 @@ export const publicEventSchema = z
       endsAt: z.iso.datetime(),
       location: z.string(),
       description: z.string(),
+      meetingUrl: sessionLink,
+      registrationUrl: sessionLink,
       recordingUrl: z.string().optional(),
       quota: z.number().int().nonnegative().optional(),
    })
