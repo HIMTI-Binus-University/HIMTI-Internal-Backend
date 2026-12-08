@@ -51,6 +51,10 @@ export function parseCollaborationRoom(name: string) {
 
 class EducationService {
    private collaborationDocuments?: ReadonlyMap<string, Doc>;
+   private readonly collaborationBaselines = new WeakMap<
+      Doc,
+      { content: string; markdown: string }
+   >();
 
    useCollaborationDocuments(documents: ReadonlyMap<string, Doc>) {
       this.collaborationDocuments = documents;
@@ -62,6 +66,13 @@ class EducationService {
       return collaborationMarkdown.serialize(json);
    }
 
+   private readCollaborationContent(document: Doc) {
+      const markdown = this.readCollaborationMarkdown(document);
+      const baseline = this.collaborationBaselines.get(document);
+      // Opening a room can normalize Markdown without changing the document.
+      return baseline?.markdown === markdown ? baseline.content : markdown;
+   }
+
    private requireStoredCollaboration(row: {
       id: string;
       collaborationRevision: number;
@@ -70,7 +81,7 @@ class EducationService {
       const active = this.collaborationDocuments?.get(
          row.id + ':' + row.collaborationRevision,
       );
-      if (active && this.readCollaborationMarkdown(active) !== row.content) {
+      if (active && this.readCollaborationContent(active) !== row.content) {
          throw new AppError(
             'Live edits are still saving. Try again in a moment.',
             409,
@@ -130,28 +141,32 @@ class EducationService {
       const row = await this.authorizeCollaboration(name, actor);
       if (row.collaborationState) {
          applyUpdate(document, row.collaborationState);
-         return;
+      } else {
+         const parsed = collaborationMarkdown.parse(row.content);
+         const initial = parsed.content?.length
+            ? parsed
+            : { type: 'doc', content: [{ type: 'paragraph' }] };
+         const seed = TiptapTransformer.toYdoc(
+            initial,
+            'default',
+            collaborationExtensions,
+         );
+         try {
+            applyUpdate(document, encodeStateAsUpdate(seed));
+         } finally {
+            seed.destroy();
+         }
       }
 
-      const parsed = collaborationMarkdown.parse(row.content);
-      const initial = parsed.content?.length
-         ? parsed
-         : { type: 'doc', content: [{ type: 'paragraph' }] };
-      const seed = TiptapTransformer.toYdoc(
-         initial,
-         'default',
-         collaborationExtensions,
-      );
-      try {
-         applyUpdate(document, encodeStateAsUpdate(seed));
-      } finally {
-         seed.destroy();
-      }
+      this.collaborationBaselines.set(document, {
+         content: row.content,
+         markdown: this.readCollaborationMarkdown(document),
+      });
    }
 
    async storeCollaboration(name: string, document: Doc) {
       const { id, revision } = parseCollaborationRoom(name);
-      const markdown = this.readCollaborationMarkdown(document);
+      const markdown = this.readCollaborationContent(document);
       const state = encodeStateAsUpdate(document);
       if (
          Buffer.byteLength(markdown) > 256 * 1024 ||
