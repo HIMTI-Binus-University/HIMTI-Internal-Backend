@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Doc, type XmlElement, type XmlText } from 'yjs';
 import { educationRepository as repo } from './educationRepository.js';
 import { summaryPermissions } from './educationTypes.js';
 import { educationService as service } from './educationService.js';
@@ -40,6 +41,49 @@ const row = {
    createdAt: new Date('2026-11-02T00:00:00Z'),
    updatedAt: null,
 };
+
+test('approves an unchanged live room seeded from noncanonical Markdown but blocks pending edits', async (t) => {
+   const saved = {
+      ...row,
+      content: '# Summary\n\n* First point\n',
+      status: 'UNDER_REVIEW',
+      collaborationState: null,
+      collaborationRevision: 0,
+      editors: [],
+   };
+   const room = `${saved.id}:0`;
+   const document = new Doc();
+   service.useCollaborationDocuments(new Map([[room, document]]));
+   t.after(() => {
+      service.useCollaborationDocuments(new Map());
+      document.destroy();
+   });
+   t.mock.method(repo, 'findCollaborationDocument', async () => saved);
+   t.mock.method(repo, 'findResponsiById', async () => saved);
+   const update = t.mock.method(repo, 'updateResponsi', async () => saved);
+   const store = t.mock.method(
+      repo,
+      'storeCollaborationDocument',
+      async () => undefined,
+   );
+
+   await service.loadCollaboration(room, legacyEditor, document);
+   await service.approveResponsi(saved.id, reviewer);
+   assert.equal(update.mock.calls[0].arguments[1]?.approvedById, reviewer.id);
+
+   const heading = document.getXmlFragment('default').get(0) as XmlElement;
+   const text = heading.get(0) as XmlText;
+   text.insert(text.length, ' edited');
+   await assert.rejects(
+      service.approveResponsi(saved.id, reviewer),
+      /Live edits are still saving/,
+   );
+   assert.equal(update.mock.callCount(), 1);
+
+   text.delete(text.length - ' edited'.length, ' edited'.length);
+   await service.storeCollaboration(room, document);
+   assert.equal(store.mock.calls[0].arguments[3], saved.content);
+});
 
 test('summary type defaults old clients to Responsi and validates create/update/filter values', () => {
    assert.equal(CreateResponsiSchema.parse(payload).summaryType, 'Responsi');
