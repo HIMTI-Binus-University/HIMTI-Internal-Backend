@@ -433,6 +433,12 @@
                "isPublic": {
                   "type": "boolean"
                },
+               "lecturer": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "nullable": true,
+                  "type": "string"
+               },
                "location": {
                   "maxLength": 255,
                   "type": "string"
@@ -786,6 +792,30 @@
             ],
             "type": "object"
          },
+         "EducationAnnouncement": {
+            "additionalProperties": false,
+            "properties": {
+               "active": {
+                  "type": "boolean"
+               },
+               "link": {
+                  "maxLength": 2048,
+                  "pattern": "^https:\\/\\/[^/\\s\\\\][^\\s\\\\]*$/i",
+                  "type": "string"
+               },
+               "text": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "type": "string"
+               }
+            },
+            "required": [
+               "text",
+               "link",
+               "active"
+            ],
+            "type": "object"
+         },
          "EducationCourseGroupListResponse": {
             "properties": {
                "data": {
@@ -821,6 +851,44 @@
                            "nullable": true,
                            "type": "string"
                         },
+                        "icon": {
+                           "description": "Lucide component name, or null for automatic detection",
+                           "enum": [
+                              "BookOpen",
+                              "GraduationCap",
+                              "Library",
+                              "Code",
+                              "CodeXml",
+                              "Terminal",
+                              "Braces",
+                              "Binary",
+                              "Database",
+                              "Server",
+                              "Network",
+                              "Cloud",
+                              "Cpu",
+                              "CircuitBoard",
+                              "Monitor",
+                              "Laptop",
+                              "Smartphone",
+                              "Globe",
+                              "Shield",
+                              "Lock",
+                              "Brain",
+                              "Bot",
+                              "Calculator",
+                              "Sigma",
+                              "ChartBar",
+                              "ChartLine",
+                              "GitBranch",
+                              "Workflow",
+                              "Palette",
+                              "PenTool",
+                              null
+                           ],
+                           "nullable": true,
+                           "type": "string"
+                        },
                         "id": {
                            "type": "string"
                         },
@@ -845,6 +913,7 @@
                         "id",
                         "name",
                         "code",
+                        "icon",
                         "status",
                         "counts"
                      ],
@@ -867,6 +936,44 @@
                         "type": "string"
                      },
                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                     },
+                     "icon": {
+                        "description": "Lucide component name, or null for automatic detection",
+                        "enum": [
+                           "BookOpen",
+                           "GraduationCap",
+                           "Library",
+                           "Code",
+                           "CodeXml",
+                           "Terminal",
+                           "Braces",
+                           "Binary",
+                           "Database",
+                           "Server",
+                           "Network",
+                           "Cloud",
+                           "Cpu",
+                           "CircuitBoard",
+                           "Monitor",
+                           "Laptop",
+                           "Smartphone",
+                           "Globe",
+                           "Shield",
+                           "Lock",
+                           "Brain",
+                           "Bot",
+                           "Calculator",
+                           "Sigma",
+                           "ChartBar",
+                           "ChartLine",
+                           "GitBranch",
+                           "Workflow",
+                           "Palette",
+                           "PenTool",
+                           null
+                        ],
                         "nullable": true,
                         "type": "string"
                      },
@@ -894,6 +1001,7 @@
                      "id",
                      "name",
                      "code",
+                     "icon",
                      "status"
                   ],
                   "type": "object"
@@ -913,6 +1021,44 @@
                },
                "description": {
                   "maxLength": 2000,
+                  "nullable": true,
+                  "type": "string"
+               },
+               "icon": {
+                  "description": "Lucide component name, or null for automatic detection",
+                  "enum": [
+                     "BookOpen",
+                     "GraduationCap",
+                     "Library",
+                     "Code",
+                     "CodeXml",
+                     "Terminal",
+                     "Braces",
+                     "Binary",
+                     "Database",
+                     "Server",
+                     "Network",
+                     "Cloud",
+                     "Cpu",
+                     "CircuitBoard",
+                     "Monitor",
+                     "Laptop",
+                     "Smartphone",
+                     "Globe",
+                     "Shield",
+                     "Lock",
+                     "Brain",
+                     "Bot",
+                     "Calculator",
+                     "Sigma",
+                     "ChartBar",
+                     "ChartLine",
+                     "GitBranch",
+                     "Workflow",
+                     "Palette",
+                     "PenTool",
+                     null
+                  ],
                   "nullable": true,
                   "type": "string"
                },
@@ -1292,6 +1438,44 @@
                   "nullable": true,
                   "type": "string"
                },
+               "icon": {
+                  "description": "Lucide component name, or null for automatic detection",
+                  "enum": [
+                     "BookOpen",
+                     "GraduationCap",
+                     "Library",
+                     "Code",
+                     "CodeXml",
+                     "Terminal",
+                     "Braces",
+                     "Binary",
+                     "Database",
+                     "Server",
+                     "Network",
+                     "Cloud",
+                     "Cpu",
+                     "CircuitBoard",
+                     "Monitor",
+                     "Laptop",
+                     "Smartphone",
+                     "Globe",
+                     "Shield",
+                     "Lock",
+                     "Brain",
+                     "Bot",
+                     "Calculator",
+                     "Sigma",
+                     "ChartBar",
+                     "ChartLine",
+                     "GitBranch",
+                     "Workflow",
+                     "Palette",
+                     "PenTool",
+                     null
+                  ],
+                  "nullable": true,
+                  "type": "string"
+               },
                "name": {
                   "maxLength": 255,
                   "minLength": 1,
@@ -1364,41 +1548,122 @@
             "type": "object"
          },
          "EducationVideoCreate": {
-            "additionalProperties": false,
-            "properties": {
-               "sessionId": {
-                  "minLength": 1,
-                  "type": "string"
-               },
-               "status": {
-                  "default": "DRAFT",
-                  "enum": [
-                     "DRAFT"
+            "anyOf": [
+               {
+                  "additionalProperties": false,
+                  "properties": {
+                     "courseId": {
+                        "enum": [
+                           null
+                        ],
+                        "nullable": true,
+                        "type": "string"
+                     },
+                     "sessionId": {
+                        "minLength": 1,
+                        "type": "string"
+                     },
+                     "status": {
+                        "default": "DRAFT",
+                        "enum": [
+                           "DRAFT"
+                        ],
+                        "type": "string"
+                     },
+                     "title": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "type": "string"
+                     },
+                     "tutor": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "nullable": true,
+                        "type": "string"
+                     },
+                     "youtubeUrl": {
+                        "maxLength": 2048,
+                        "type": "string"
+                     }
+                  },
+                  "required": [
+                     "title",
+                     "youtubeUrl",
+                     "sessionId"
                   ],
-                  "type": "string"
+                  "type": "object"
                },
-               "title": {
-                  "maxLength": 255,
-                  "minLength": 1,
-                  "type": "string"
-               },
-               "youtubeUrl": {
-                  "maxLength": 2048,
-                  "type": "string"
+               {
+                  "additionalProperties": false,
+                  "properties": {
+                     "courseId": {
+                        "minLength": 1,
+                        "type": "string"
+                     },
+                     "sessionId": {
+                        "enum": [
+                           null
+                        ],
+                        "nullable": true,
+                        "type": "string"
+                     },
+                     "status": {
+                        "default": "DRAFT",
+                        "enum": [
+                           "DRAFT"
+                        ],
+                        "type": "string"
+                     },
+                     "title": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "type": "string"
+                     },
+                     "tutor": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "nullable": true,
+                        "type": "string"
+                     },
+                     "youtubeUrl": {
+                        "maxLength": 2048,
+                        "type": "string"
+                     }
+                  },
+                  "required": [
+                     "title",
+                     "youtubeUrl",
+                     "courseId"
+                  ],
+                  "type": "object"
                }
-            },
-            "required": [
-               "title",
-               "sessionId",
-               "youtubeUrl"
-            ],
-            "type": "object"
+            ]
          },
          "EducationVideoListResponse": {
             "properties": {
                "data": {
                   "items": {
                      "properties": {
+                        "course": {
+                           "nullable": true,
+                           "properties": {
+                              "id": {
+                                 "type": "string"
+                              },
+                              "name": {
+                                 "type": "string"
+                              }
+                           },
+                           "required": [
+                              "id",
+                              "name"
+                           ],
+                           "type": "object"
+                        },
+                        "courseId": {
+                           "nullable": true,
+                           "type": "string"
+                        },
                         "createdAt": {
                            "type": "string"
                         },
@@ -1406,6 +1671,7 @@
                            "type": "string"
                         },
                         "session": {
+                           "nullable": true,
                            "properties": {
                               "course": {
                                  "properties": {
@@ -1426,6 +1692,10 @@
                                  "type": "string"
                               },
                               "id": {
+                                 "type": "string"
+                              },
+                              "lecturer": {
+                                 "nullable": true,
                                  "type": "string"
                               },
                               "startsAt": {
@@ -1449,11 +1719,13 @@
                               "type",
                               "courseId",
                               "course",
+                              "lecturer",
                               "startsAt"
                            ],
                            "type": "object"
                         },
                         "sessionId": {
+                           "nullable": true,
                            "type": "string"
                         },
                         "status": {
@@ -1464,6 +1736,10 @@
                            "type": "string"
                         },
                         "title": {
+                           "type": "string"
+                        },
+                        "tutor": {
+                           "nullable": true,
                            "type": "string"
                         },
                         "updatedAt": {
@@ -1481,6 +1757,9 @@
                         "title",
                         "sessionId",
                         "session",
+                        "courseId",
+                        "course",
+                        "tutor",
                         "youtubeUrl",
                         "youtubeVideoId",
                         "status",
@@ -1525,6 +1804,26 @@
             "properties": {
                "data": {
                   "properties": {
+                     "course": {
+                        "nullable": true,
+                        "properties": {
+                           "id": {
+                              "type": "string"
+                           },
+                           "name": {
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "id",
+                           "name"
+                        ],
+                        "type": "object"
+                     },
+                     "courseId": {
+                        "nullable": true,
+                        "type": "string"
+                     },
                      "createdAt": {
                         "type": "string"
                      },
@@ -1532,6 +1831,7 @@
                         "type": "string"
                      },
                      "session": {
+                        "nullable": true,
                         "properties": {
                            "course": {
                               "properties": {
@@ -1552,6 +1852,10 @@
                               "type": "string"
                            },
                            "id": {
+                              "type": "string"
+                           },
+                           "lecturer": {
+                              "nullable": true,
                               "type": "string"
                            },
                            "startsAt": {
@@ -1575,11 +1879,13 @@
                            "type",
                            "courseId",
                            "course",
+                           "lecturer",
                            "startsAt"
                         ],
                         "type": "object"
                      },
                      "sessionId": {
+                        "nullable": true,
                         "type": "string"
                      },
                      "status": {
@@ -1590,6 +1896,10 @@
                         "type": "string"
                      },
                      "title": {
+                        "type": "string"
+                     },
+                     "tutor": {
+                        "nullable": true,
                         "type": "string"
                      },
                      "updatedAt": {
@@ -1607,6 +1917,9 @@
                      "title",
                      "sessionId",
                      "session",
+                     "courseId",
+                     "course",
+                     "tutor",
                      "youtubeUrl",
                      "youtubeVideoId",
                      "status",
@@ -1624,8 +1937,14 @@
          "EducationVideoUpdate": {
             "additionalProperties": false,
             "properties": {
+               "courseId": {
+                  "minLength": 1,
+                  "nullable": true,
+                  "type": "string"
+               },
                "sessionId": {
                   "minLength": 1,
+                  "nullable": true,
                   "type": "string"
                },
                "status": {
@@ -1638,6 +1957,12 @@
                "title": {
                   "maxLength": 255,
                   "minLength": 1,
+                  "type": "string"
+               },
+               "tutor": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "nullable": true,
                   "type": "string"
                },
                "youtubeUrl": {
@@ -5648,6 +5973,27 @@
          },
          "PublicEducationCatalog": {
             "properties": {
+               "announcement": {
+                  "additionalProperties": false,
+                  "nullable": true,
+                  "properties": {
+                     "link": {
+                        "maxLength": 2048,
+                        "pattern": "^https:\\/\\/[^/\\s\\\\][^\\s\\\\]*$/i",
+                        "type": "string"
+                     },
+                     "text": {
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "type": "string"
+                     }
+                  },
+                  "required": [
+                     "text",
+                     "link"
+                  ],
+                  "type": "object"
+               },
                "courses": {
                   "items": {
                      "properties": {
@@ -5656,6 +6002,44 @@
                            "type": "string"
                         },
                         "description": {
+                           "type": "string"
+                        },
+                        "icon": {
+                           "description": "Lucide component name, or null for automatic detection",
+                           "enum": [
+                              "BookOpen",
+                              "GraduationCap",
+                              "Library",
+                              "Code",
+                              "CodeXml",
+                              "Terminal",
+                              "Braces",
+                              "Binary",
+                              "Database",
+                              "Server",
+                              "Network",
+                              "Cloud",
+                              "Cpu",
+                              "CircuitBoard",
+                              "Monitor",
+                              "Laptop",
+                              "Smartphone",
+                              "Globe",
+                              "Shield",
+                              "Lock",
+                              "Brain",
+                              "Bot",
+                              "Calculator",
+                              "Sigma",
+                              "ChartBar",
+                              "ChartLine",
+                              "GitBranch",
+                              "Workflow",
+                              "Palette",
+                              "PenTool",
+                              null
+                           ],
+                           "nullable": true,
                            "type": "string"
                         },
                         "id": {
@@ -5675,6 +6059,7 @@
                      "required": [
                         "id",
                         "name",
+                        "icon",
                         "code",
                         "semester",
                         "description"
@@ -5699,6 +6084,10 @@
                         },
                         "id": {
                            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                           "type": "string"
+                        },
+                        "lecturer": {
+                           "nullable": true,
                            "type": "string"
                         },
                         "location": {
@@ -5740,6 +6129,7 @@
                         "title",
                         "courseId",
                         "type",
+                        "lecturer",
                         "startsAt",
                         "endsAt",
                         "location",
@@ -5813,9 +6203,50 @@
                      "type": "object"
                   },
                   "type": "array"
+               },
+               "videos": {
+                  "items": {
+                     "properties": {
+                        "courseId": {
+                           "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                           "type": "string"
+                        },
+                        "id": {
+                           "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                           "type": "string"
+                        },
+                        "title": {
+                           "minLength": 1,
+                           "type": "string"
+                        },
+                        "tutor": {
+                           "nullable": true,
+                           "type": "string"
+                        },
+                        "youtubeUrl": {
+                           "type": "string"
+                        },
+                        "youtubeVideoId": {
+                           "pattern": "^[\\w-]{11}$",
+                           "type": "string"
+                        }
+                     },
+                     "required": [
+                        "id",
+                        "title",
+                        "courseId",
+                        "tutor",
+                        "youtubeVideoId",
+                        "youtubeUrl"
+                     ],
+                     "type": "object"
+                  },
+                  "type": "array"
                }
             },
             "required": [
+               "videos",
+               "announcement",
                "courses",
                "summaries",
                "events"
@@ -6329,6 +6760,10 @@
                         "isPublic": {
                            "type": "boolean"
                         },
+                        "lecturer": {
+                           "nullable": true,
+                           "type": "string"
+                        },
                         "location": {
                            "maxLength": 255,
                            "type": "string"
@@ -6362,6 +6797,7 @@
                         }
                      },
                      "required": [
+                        "lecturer",
                         "title",
                         "type",
                         "courseId",
@@ -6451,6 +6887,10 @@
                      "isPublic": {
                         "type": "boolean"
                      },
+                     "lecturer": {
+                        "nullable": true,
+                        "type": "string"
+                     },
                      "location": {
                         "maxLength": 255,
                         "type": "string"
@@ -6484,6 +6924,7 @@
                      }
                   },
                   "required": [
+                     "lecturer",
                      "title",
                      "type",
                      "courseId",
@@ -6769,6 +7210,12 @@
                },
                "isPublic": {
                   "type": "boolean"
+               },
+               "lecturer": {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "nullable": true,
+                  "type": "string"
                },
                "location": {
                   "maxLength": 255,
@@ -11647,6 +12094,99 @@
             ]
          }
       },
+      "/api/internal/education/announcement": {
+         "get": {
+            "operationId": "getEducationAnnouncement",
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "properties": {
+                              "data": {
+                                 "allOf": [
+                                    {
+                                       "$ref": "#/components/schemas/EducationAnnouncement"
+                                    },
+                                    {
+                                       "nullable": true
+                                    }
+                                 ]
+                              }
+                           },
+                           "required": [
+                              "data"
+                           ],
+                           "type": "object"
+                        }
+                     }
+                  },
+                  "description": "Education hero announcement"
+               },
+               "400": {
+                  "description": "Invalid announcement"
+               },
+               "403": {
+                  "description": "manage_education required"
+               }
+            },
+            "security": [
+               {
+                  "sessionCookie": []
+               }
+            ],
+            "tags": [
+               "Internal Education"
+            ]
+         },
+         "put": {
+            "operationId": "putEducationAnnouncement",
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/EducationAnnouncement"
+                     }
+                  }
+               },
+               "required": true
+            },
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "properties": {
+                              "data": {
+                                 "$ref": "#/components/schemas/EducationAnnouncement"
+                              }
+                           },
+                           "required": [
+                              "data"
+                           ],
+                           "type": "object"
+                        }
+                     }
+                  },
+                  "description": "Education hero announcement"
+               },
+               "400": {
+                  "description": "Invalid announcement"
+               },
+               "403": {
+                  "description": "manage_education required"
+               }
+            },
+            "security": [
+               {
+                  "sessionCookie": []
+               }
+            ],
+            "tags": [
+               "Internal Education"
+            ]
+         }
+      },
       "/api/internal/education/course-groups": {
          "get": {
             "operationId": "listEducationCourseGroups",
@@ -12713,6 +13253,7 @@
             ]
          },
          "post": {
+            "description": "Supply either sessionId or courseId. Session recordings inherit the session course.",
             "operationId": "createEducationVideo",
             "requestBody": {
                "content": {
@@ -12742,10 +13283,10 @@
                   "description": "Authentication and manage_education permission required"
                },
                "404": {
-                  "description": "Session not found"
+                  "description": "Session or course not found"
                },
                "409": {
-                  "description": "Session no longer available"
+                  "description": "Session or course no longer available"
                }
             },
             "security": [
@@ -12839,6 +13380,7 @@
             ]
          },
          "patch": {
+            "description": "Supply one non-null sessionId or courseId to replace the source. Omit both to preserve it.",
             "operationId": "updateEducationVideo",
             "parameters": [
                {
@@ -12879,10 +13421,10 @@
                   "description": "Authentication and manage_education permission required"
                },
                "404": {
-                  "description": "Video or session not found"
+                  "description": "Video, course or session not found"
                },
                "409": {
-                  "description": "Session no longer available"
+                  "description": "Session or course no longer available"
                }
             },
             "security": [
@@ -29483,6 +30025,12 @@
                                           "type": "string"
                                        },
                                        "id": {
+                                          "type": "string"
+                                       },
+                                       "lecturer": {
+                                          "maxLength": 255,
+                                          "minLength": 1,
+                                          "nullable": true,
                                           "type": "string"
                                        },
                                        "location": {

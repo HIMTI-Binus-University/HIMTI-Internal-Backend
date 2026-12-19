@@ -1045,6 +1045,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/internal/education/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEducationAnnouncement"];
+        put: operations["putEducationAnnouncement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/internal/education/course-groups": {
         parameters: {
             query?: never;
@@ -1231,6 +1247,7 @@ export interface paths {
         };
         get: operations["listEducationVideos"];
         put?: never;
+        /** @description Supply either sessionId or courseId. Session recordings inherit the session course. */
         post: operations["createEducationVideo"];
         delete?: never;
         options?: never;
@@ -1251,6 +1268,7 @@ export interface paths {
         delete: operations["deleteEducationVideo"];
         options?: never;
         head?: never;
+        /** @description Supply one non-null sessionId or courseId to replace the source. Omit both to preserve it. */
         patch: operations["updateEducationVideo"];
         trace?: never;
     };
@@ -9654,6 +9672,7 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
             isPublic?: boolean;
+            lecturer?: string | null;
             location: string;
             meetingUrl: string;
             registrationUrl: string;
@@ -9736,6 +9755,11 @@ export interface components {
             updatedAt: string | null;
             updatedBy: string | null;
         };
+        EducationAnnouncement: {
+            active: boolean;
+            link: string;
+            text: string;
+        };
         EducationCourseGroupListResponse: {
             data: {
                 code: string | null;
@@ -9745,6 +9769,11 @@ export interface components {
                     videos: number;
                 };
                 description?: string | null;
+                /**
+                 * @description Lucide component name, or null for automatic detection
+                 * @enum {string|null}
+                 */
+                icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
                 semester?: number | null;
@@ -9756,6 +9785,11 @@ export interface components {
             data: {
                 code: string | null;
                 description?: string | null;
+                /**
+                 * @description Lucide component name, or null for automatic detection
+                 * @enum {string|null}
+                 */
+                icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
                 semester?: number | null;
@@ -9766,6 +9800,11 @@ export interface components {
         EducationCreateCourseGroupBody: {
             code?: string | null;
             description?: string | null;
+            /**
+             * @description Lucide component name, or null for automatic detection
+             * @enum {string|null}
+             */
+            icon?: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
             name: string;
             semester?: number | null;
         };
@@ -9858,6 +9897,11 @@ export interface components {
         EducationUpdateCourseGroupBody: {
             code?: string | null;
             description?: string | null;
+            /**
+             * @description Lucide component name, or null for automatic detection
+             * @enum {string|null}
+             */
+            icon?: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
             name?: string;
             semester?: number | null;
             /** @enum {string} */
@@ -9877,6 +9921,8 @@ export interface components {
             title?: string;
         };
         EducationVideoCreate: {
+            /** @enum {string|null} */
+            courseId?: null;
             sessionId: string;
             /**
              * @default DRAFT
@@ -9884,10 +9930,28 @@ export interface components {
              */
             status: "DRAFT";
             title: string;
+            tutor?: string | null;
+            youtubeUrl: string;
+        } | {
+            courseId: string;
+            /** @enum {string|null} */
+            sessionId?: null;
+            /**
+             * @default DRAFT
+             * @enum {string}
+             */
+            status: "DRAFT";
+            title: string;
+            tutor?: string | null;
             youtubeUrl: string;
         };
         EducationVideoListResponse: {
             data: {
+                course: {
+                    id: string;
+                    name: string;
+                } | null;
+                courseId: string | null;
                 createdAt: string;
                 id: string;
                 session: {
@@ -9897,15 +9961,17 @@ export interface components {
                     };
                     courseId: string;
                     id: string;
+                    lecturer: string | null;
                     startsAt: string | null;
                     title: string;
                     /** @enum {string} */
                     type: "STUDY_CLUB" | "RESPONSI";
-                };
-                sessionId: string;
+                } | null;
+                sessionId: string | null;
                 /** @enum {string} */
                 status: "DRAFT" | "PUBLISHED";
                 title: string;
+                tutor: string | null;
                 updatedAt: string;
                 youtubeUrl: string;
                 youtubeVideoId: string;
@@ -9919,6 +9985,11 @@ export interface components {
         };
         EducationVideoSingleResponse: {
             data: {
+                course: {
+                    id: string;
+                    name: string;
+                } | null;
+                courseId: string | null;
                 createdAt: string;
                 id: string;
                 session: {
@@ -9928,25 +9999,29 @@ export interface components {
                     };
                     courseId: string;
                     id: string;
+                    lecturer: string | null;
                     startsAt: string | null;
                     title: string;
                     /** @enum {string} */
                     type: "STUDY_CLUB" | "RESPONSI";
-                };
-                sessionId: string;
+                } | null;
+                sessionId: string | null;
                 /** @enum {string} */
                 status: "DRAFT" | "PUBLISHED";
                 title: string;
+                tutor: string | null;
                 updatedAt: string;
                 youtubeUrl: string;
                 youtubeVideoId: string;
             };
         };
         EducationVideoUpdate: {
-            sessionId?: string;
+            courseId?: string | null;
+            sessionId?: string | null;
             /** @enum {string} */
             status?: "DRAFT" | "PUBLISHED";
             title?: string;
+            tutor?: string | null;
             youtubeUrl?: string;
         };
         ElectionCandidateListResponse: {
@@ -10936,9 +11011,18 @@ export interface components {
             msg: "success";
         };
         PublicEducationCatalog: {
+            announcement: {
+                link: string;
+                text: string;
+            } | null;
             courses: {
                 code: string;
                 description: string;
+                /**
+                 * @description Lucide component name, or null for automatic detection
+                 * @enum {string|null}
+                 */
+                icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
                 semester: number;
@@ -10949,6 +11033,7 @@ export interface components {
                 /** Format: date-time */
                 endsAt: string;
                 id: string;
+                lecturer: string | null;
                 location: string;
                 /** Format: uri */
                 meetingUrl?: string;
@@ -10974,6 +11059,14 @@ export interface components {
                 id: string;
                 semester: number;
                 title: string;
+            }[];
+            videos: {
+                courseId: string;
+                id: string;
+                title: string;
+                tutor: string | null;
+                youtubeUrl: string;
+                youtubeVideoId: string;
             }[];
         };
         PublicEducationError: {
@@ -11103,6 +11196,7 @@ export interface components {
                 id: string;
                 isDemo: boolean;
                 isPublic?: boolean;
+                lecturer: string | null;
                 location: string;
                 meetingUrl: string;
                 registrationUrl: string;
@@ -11132,6 +11226,7 @@ export interface components {
                 id: string;
                 isDemo: boolean;
                 isPublic?: boolean;
+                lecturer: string | null;
                 location: string;
                 meetingUrl: string;
                 registrationUrl: string;
@@ -11202,6 +11297,7 @@ export interface components {
             /** Format: date-time */
             endsAt?: string;
             isPublic?: boolean;
+            lecturer?: string | null;
             location?: string;
             meetingUrl?: string;
             registrationUrl?: string;
@@ -12621,6 +12717,82 @@ export interface operations {
             };
         };
     };
+    getEducationAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Education hero announcement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EducationAnnouncement"] & unknown;
+                    };
+                };
+            };
+            /** @description Invalid announcement */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    putEducationAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EducationAnnouncement"];
+            };
+        };
+        responses: {
+            /** @description Education hero announcement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EducationAnnouncement"];
+                    };
+                };
+            };
+            /** @description Invalid announcement */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listEducationCourseGroups: {
         parameters: {
             query?: never;
@@ -13492,14 +13664,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Session not found */
+            /** @description Session or course not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Session no longer available */
+            /** @description Session or course no longer available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13630,14 +13802,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Video or session not found */
+            /** @description Video, course or session not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Session no longer available */
+            /** @description Session or course no longer available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -17872,6 +18044,7 @@ export interface operations {
                             /** Format: date-time */
                             endsAt: string;
                             id: string;
+                            lecturer?: string | null;
                             location: string;
                             registrationUrl: string;
                             /** Format: date-time */

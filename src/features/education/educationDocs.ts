@@ -2,6 +2,7 @@ import '@/docs/zodOpenApi.js';
 import type { OpenAPIRegistry } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import {
+   AnnouncementSchema,
    CourseGroupListResponseSchema,
    CourseGroupSingleResponseSchema,
    CreateCourseGroupSchema,
@@ -15,6 +16,30 @@ import {
 } from './educationSchema.js';
 
 export const registerEducationDocs = (registry: OpenAPIRegistry) => {
+   const announcement = registry.register('EducationAnnouncement', AnnouncementSchema);
+   for (const method of ['get', 'put'] as const) {
+      registry.registerPath({
+         method,
+         path: '/api/internal/education/announcement',
+         operationId: method === 'get' ? 'getEducationAnnouncement' : 'putEducationAnnouncement',
+         tags: ['Internal Education'],
+         security: [{ sessionCookie: [] }],
+         request: method === 'put' ? {
+            body: { required: true, content: { 'application/json': { schema: announcement } } },
+         } : undefined,
+         responses: {
+            200: {
+               description: 'Education hero announcement',
+               content: { 'application/json': { schema: z.object({
+                  data: method === 'get' ? announcement.nullable() : announcement,
+               }) } },
+            },
+            400: { description: 'Invalid announcement' },
+            403: { description: 'manage_education required' },
+         },
+      });
+   }
+
    // Course Groups Responses and Bodies
    const CourseGroupListResponse = registry.register(
       'EducationCourseGroupListResponse',

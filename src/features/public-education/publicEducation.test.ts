@@ -4,7 +4,8 @@ import express from 'express';
 import { apiCors } from '@/config/cors.js';
 import { prisma } from '@/config/prisma.js';
 import router from './publicEducationRoutes.js';
-import { publicDocument } from './publicEducationService.js';
+import { publicEducationRepository } from './publicEducationRepository.js';
+import { publicDocument, publicEducationService } from './publicEducationService.js';
 
 test('Education origins can read only the public Education endpoints without credentials', async () => {
    const app = express();
@@ -198,6 +199,7 @@ test(
          ]);
          const eventMetadata = {
             title: 'Session',
+            lecturer: null,
             courseId: key,
             type: 'Responsi',
             startsAt: '2026-11-23T19:00:00.000Z',
@@ -265,3 +267,24 @@ test(
       }
    },
 );
+
+test('catalog separates tutor videos from session recordings and handles an absent hero', async (t) => {
+   const hero = { text: 'Register', link: 'https://himti.or.id' };
+   const video = { id: 'v', title: 'SQL', tutor: 'Raka', youtubeVideoId: 'dQw4w9WgXcQ' };
+   const row = {
+      id: 'db', code: 'DB', name: 'Databases', semester: 3, icon: 'Database',
+      summaryPublications: [], videos: [video],
+      studyClubSessions: [{
+         id: 's', title: 'Joins', type: 'Study Club', lecturer: 'Ayu', location: 'Lab',
+         description: '', startsAt: new Date(0), endsAt: new Date(1000), videos: [video],
+      }],
+   };
+   const mock = t.mock.method(publicEducationRepository, 'catalog', async () => [[row], hero]);
+   const data = await publicEducationService.catalog();
+   assert.deepEqual(data.announcement, hero);
+   assert.equal(data.courses[0]?.icon, 'Database');
+   assert.equal(data.events[0]?.lecturer, 'Ayu');
+   assert.deepEqual(data.videos, [{ ...video, courseId: 'db', youtubeUrl: data.events[0]?.recordingUrl }]);
+   mock.mock.mockImplementation(async () => [[], null]);
+   assert.equal((await publicEducationService.catalog()).announcement, null);
+});

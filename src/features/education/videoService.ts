@@ -6,8 +6,14 @@ import type { CreateVideo, UpdateVideo, VideoListQuery } from './videoSchema.js'
 
 // A session represents a recording event, never a Responsi summary document.
 export function createVideoService(repo: typeof videoRepository = videoRepository) {
-   const requireSession = async (id: string) => {
-      if (!(await repo.findSession(id))) {
+   const checkSource = async ({ sessionId, courseId }: UpdateVideo) => {
+      if (Boolean(sessionId) === Boolean(courseId)) {
+         throw new AppError('Select exactly one session or course', 400, 'VALIDATION_ERROR');
+      }
+      if (courseId && !(await repo.findCourse(courseId))) {
+         throw new AppError('Course not found', 404, 'COURSE_NOT_FOUND');
+      }
+      if (sessionId && !(await repo.findSession(sessionId))) {
          throw new AppError('Education session not found', 404, 'SESSION_NOT_FOUND');
       }
    };
@@ -21,7 +27,7 @@ export function createVideoService(repo: typeof videoRepository = videoRepositor
          return await operation();
       } catch (error) {
          if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
-            throw new AppError('The selected session is no longer available', 409, 'SESSION_CONFLICT');
+            throw new AppError('The selected session or course is no longer available', 409, 'SESSION_CONFLICT');
          }
          if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
             throw new AppError('Video not found', 404, 'VIDEO_NOT_FOUND');
@@ -33,7 +39,7 @@ export function createVideoService(repo: typeof videoRepository = videoRepositor
       async list(query: VideoListQuery) {
          const where: Prisma.EducationVideoWhereInput = {
             ...(query.search ? { title: { contains: query.search, mode: 'insensitive' } } : {}),
-            ...(query.courseId ? { session: { is: { courseId: query.courseId } } } : {}),
+            ...(query.courseId ? { OR: [{ courseId: query.courseId }, { session: { is: { courseId: query.courseId } } }] } : {}),
             ...(query.status ? { status: query.status } : {}),
          };
          const [data, total] = await Promise.all([
@@ -44,14 +50,17 @@ export function createVideoService(repo: typeof videoRepository = videoRepositor
       },
       get: requireVideo,
       async create(data: CreateVideo) {
-         await requireSession(data.sessionId);
+         await checkSource(data);
          const youtubeVideoId = getYoutubeVideoId(data.youtubeUrl);
          if (!youtubeVideoId) throw new AppError('Invalid YouTube URL', 400, 'VALIDATION_ERROR');
          return write(() => repo.create({ ...data, youtubeVideoId }));
       },
       async update(id: string, data: UpdateVideo) {
          await requireVideo(id);
-         if (data.sessionId !== undefined) await requireSession(data.sessionId);
+         if (data.sessionId !== undefined || data.courseId !== undefined) {
+            await checkSource(data);
+            data = { ...data, sessionId: data.sessionId ?? null, courseId: data.courseId ?? null };
+         }
          const youtubeVideoId = data.youtubeUrl === undefined ? undefined : getYoutubeVideoId(data.youtubeUrl);
          if (data.youtubeUrl !== undefined && !youtubeVideoId) throw new AppError('Invalid YouTube URL', 400, 'VALIDATION_ERROR');
          return write(() => repo.update(id, { ...data, ...(youtubeVideoId ? { youtubeVideoId } : {}) }));

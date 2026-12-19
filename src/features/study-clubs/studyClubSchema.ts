@@ -16,6 +16,7 @@ const optionalLink = z
 
 const sessionFields = z
    .object({
+      lecturer: z.string().trim().min(1).max(255).nullish(),
       title: z.string().trim().min(1).max(255),
       type: z.enum(['Study Club', 'Responsi']),
       courseId: z.string().trim().min(1).max(100),
@@ -61,6 +62,7 @@ export const StudyClubListQuerySchema = z.object({
 });
 
 export const StudyClubSessionSchema = sessionFields.extend({
+   lecturer: z.string().nullable(),
    id: z.string(),
    course: z.string(),
    isDemo: z.boolean(),
@@ -99,6 +101,7 @@ export const PublicStudyClubQuerySchema = StudyClubListQuerySchema.pick({
 
 export const PublicStudyClubSessionSchema = sessionFields
    .pick({
+      lecturer: true,
       title: true,
       type: true,
       courseId: true,

@@ -2,6 +2,7 @@ import type { Prisma, ResponsiStatus } from '@prisma/client';
 import { AppError } from '@/utils/appError.js';
 import { prisma } from '@/config/prisma.js';
 import type {
+   Announcement,
    CourseGroupList,
    CreateCourseGroup,
    UpdateCourseGroup,
@@ -29,6 +30,22 @@ const eligibleEditor = {
 } satisfies Prisma.UserWhereInput;
 
 class EducationRepository {
+   getAnnouncement() {
+      return prisma.educationAnnouncement.findUnique({
+         where: { id: 'hero' },
+         select: { text: true, link: true, active: true },
+      });
+   }
+
+   putAnnouncement(data: Announcement) {
+      return prisma.educationAnnouncement.upsert({
+         where: { id: 'hero' },
+         create: { id: 'hero', ...data },
+         update: data,
+         select: { text: true, link: true, active: true },
+      });
+   }
+
    // Course Groups
    async listCourseGroups(query: CourseGroupList) {
       const where: Prisma.CourseWhereInput = {
@@ -49,9 +66,10 @@ class EducationRepository {
             name: true,
             code: true,
             description: true,
+            icon: true,
             semester: true,
             status: true,
-            _count: { select: { responsies: true, studyClubSessions: true } },
+            _count: { select: { responsies: true, studyClubSessions: true, videos: true } },
             studyClubSessions: {
                select: { _count: { select: { videos: true } } },
             },
@@ -64,7 +82,7 @@ class EducationRepository {
             schedules: _count.studyClubSessions,
             videos: studyClubSessions.reduce(
                (total, session) => total + session._count.videos,
-               0,
+               _count.videos,
             ),
          },
       }));
@@ -78,6 +96,7 @@ class EducationRepository {
             name: true,
             code: true,
             description: true,
+            icon: true,
             semester: true,
             status: true,
          },
@@ -91,6 +110,7 @@ class EducationRepository {
             id: true,
             name: true,
             code: true,
+            icon: true,
             semester: true,
             description: true,
             status: true,
@@ -104,6 +124,7 @@ class EducationRepository {
             name: data.name,
             code: data.code ? data.code : null,
             description: data.description ? data.description : null,
+            icon: data.icon,
             semester: data.semester,
          },
          select: {
@@ -111,6 +132,7 @@ class EducationRepository {
             name: true,
             code: true,
             description: true,
+            icon: true,
             semester: true,
             status: true,
          },
@@ -129,6 +151,7 @@ class EducationRepository {
                description: data.description ? data.description : null,
             }),
             ...(data.status !== undefined && { status: data.status }),
+            icon: data.icon,
             semester: data.semester,
          },
          select: {
@@ -136,6 +159,7 @@ class EducationRepository {
             name: true,
             code: true,
             description: true,
+            icon: true,
             semester: true,
             status: true,
          },

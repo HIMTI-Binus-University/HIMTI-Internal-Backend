@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CourseIconSchema, AnnouncementSchema } from '../education/educationSchema.js';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const title = z.string().trim().min(1);
@@ -7,6 +8,7 @@ export const publicSummaryParams = z.object({ id });
 export const publicCourseSchema = z.object({
    id,
    name: title,
+   icon: CourseIconSchema,
    code: title,
    semester: z.number().int().positive(),
    description: z.string(),
@@ -30,6 +32,7 @@ export const publicEventSchema = z
       title,
       courseId: id,
       type: z.enum(['Study Club', 'Responsi']),
+      lecturer: z.string().nullable(),
       startsAt: z.iso.datetime(),
       endsAt: z.iso.datetime(),
       location: z.string(),
@@ -41,7 +44,20 @@ export const publicEventSchema = z
    })
    .refine((event) => Date.parse(event.endsAt) > Date.parse(event.startsAt));
 
+export const publicVideoSchema = z.object({
+   id,
+   title,
+   courseId: id,
+   tutor: z.string().nullable(),
+   youtubeVideoId: z.string().regex(/^[\w-]{11}$/),
+   youtubeUrl: z.string(),
+});
+
+export const publicAnnouncementSchema = AnnouncementSchema.omit({ active: true });
+
 export const publicCatalogSchema = z.object({
+   videos: z.array(publicVideoSchema),
+   announcement: publicAnnouncementSchema.nullable(),
    courses: z.array(publicCourseSchema),
    summaries: z.array(publicSummaryMetadataSchema),
    events: z.array(publicEventSchema),
