@@ -1205,6 +1205,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/internal/education/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEducationRoleAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/roles/{userId}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["grantEducationRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/roles/{userId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeEducationRole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/internal/education/study-clubs": {
         parameters: {
             query?: never;
@@ -9894,6 +9942,39 @@ export interface components {
                 version: string;
             }[];
         };
+        EducationRoleAssignmentListResponse: {
+            data: {
+                email: string;
+                id: string;
+                name: string;
+                nim: string | null;
+                roles: ("Responsi Editor" | "Responsi Publisher")[];
+            }[];
+            pagination: {
+                limit: number;
+                page: number;
+                total: number;
+                totalPages: number;
+            };
+            roles: {
+                id: string;
+                permissions: string[];
+                /** @enum {string} */
+                roleName: "Responsi Editor" | "Responsi Publisher";
+                /** @enum {string} */
+                status: "ACTIVE" | "INACTIVE";
+            }[];
+        };
+        EducationRoleMutationBody: {
+            /** @enum {string} */
+            roleName: "Responsi Editor" | "Responsi Publisher";
+        };
+        EducationRoleMutationResponse: {
+            data: {
+                roles: ("Responsi Editor" | "Responsi Publisher")[];
+                userId: string;
+            };
+        };
         EducationUpdateCourseGroupBody: {
             code?: string | null;
             description?: string | null;
@@ -13184,7 +13265,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description review_education_summary or manage_education required */
+            /** @description review_education_summary, publish_responsi, or manage_education required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13377,6 +13458,132 @@ export interface operations {
             };
             /** @description manage_education required */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listEducationRoleAssignments: {
+        parameters: {
+            query?: {
+                search?: string;
+                role?: "Responsi Editor" | "Responsi Publisher";
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of Responsi Editor / Publisher roles and user assignments. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationRoleAssignmentListResponse"];
+                };
+            };
+            /** @description manage_education, manage_users, or manage_roles permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    grantEducationRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EducationRoleMutationBody"];
+            };
+        };
+        responses: {
+            /** @description Education role granted to user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationRoleMutationResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education, manage_users, or manage_roles permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User or role not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeEducationRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EducationRoleMutationBody"];
+            };
+        };
+        responses: {
+            /** @description Education role revoked from user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationRoleMutationResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education, manage_users, or manage_roles permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User or role not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

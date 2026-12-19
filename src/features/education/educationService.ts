@@ -7,19 +7,26 @@ import { TableKit } from '@tiptap/extension-table';
 import { TiptapTransformer } from '@hocuspocus/transformer';
 import { applyUpdate, encodeStateAsUpdate, type Doc } from 'yjs';
 import type { Prisma, ResponsiStatus } from '@prisma/client';
+import { prisma } from '@/config/prisma.js';
 import { AppError } from '@/utils/appError.js';
 import { publicDocument } from '@/features/public-education/publicEducationService.js';
 import { educationRepository as repo } from './educationRepository.js';
-import { summaryPermissions } from './educationTypes.js';
-import type {
-   SummaryActor,
-   Announcement,
-   CourseGroupList,
-   CreateCourseGroup,
-   CreateResponsi,
-   ResponsiListQuery,
-   UpdateCourseGroup,
-   UpdateResponsi,
+import {
+   EDUCATION_ROLE_NAMES,
+   assertCanCreateResponsi,
+   assertCanDeleteResponsi,
+   assertCanUpdateResponsi,
+   resolveResponsiCapabilities,
+   summaryPermissions,
+   type Announcement,
+   type CourseGroupList,
+   type CreateCourseGroup,
+   type CreateResponsi,
+   type EducationRoleName,
+   type ResponsiListQuery,
+   type SummaryActor,
+   type UpdateCourseGroup,
+   type UpdateResponsi,
 } from './educationTypes.js';
 
 function assertPublicDocument(content: string) {
@@ -92,20 +99,19 @@ class EducationService {
 
    async summaryActor(id: string): Promise<SummaryActor> {
       const permissions = await repo.getSummaryPermissions(id);
-      if (
-         !Object.values(summaryPermissions).some((name) =>
-            permissions.has(name),
-         )
-      ) {
+      if (!summaryPermissions.any.some((name) => permissions.has(name))) {
          throw new AppError('Education summary permission required', 403);
       }
       return { id, permissions };
    }
 
-   private requireSummaryPermission(actor: SummaryActor, permission: string) {
+   private requireSummaryPermission(
+      actor: SummaryActor,
+      ...permissions: string[]
+   ) {
       if (
          !actor.permissions.has(summaryPermissions.legacy) &&
-         !actor.permissions.has(permission)
+         !permissions.some((permission) => actor.permissions.has(permission))
       ) {
          throw new AppError('Education summary permission required', 403);
       }
@@ -115,7 +121,11 @@ class EducationService {
       actor: SummaryActor,
       editors: { userId: string }[],
    ) {
-      this.requireSummaryPermission(actor, summaryPermissions.edit);
+      this.requireSummaryPermission(
+         actor,
+         summaryPermissions.edit,
+         summaryPermissions.responsiEdit,
+      );
       if (
          !actor.permissions.has(summaryPermissions.legacy) &&
          !editors.some(({ userId }) => userId === actor.id)
@@ -341,8 +351,11 @@ class EducationService {
    }
 
    async createResponsi(data: CreateResponsi, actor: SummaryActor) {
-      this.requireSummaryPermission(actor, summaryPermissions.create);
-      const status = data.status ?? 'DRAFT';
+      const status = (data.status ?? 'DRAFT') as ResponsiStatus;
+      assertCanCreateResponsi(
+         resolveResponsiCapabilities(actor.permissions),
+         status,
+      );
       if (status !== 'DRAFT' && status !== 'UNDER_REVIEW') {
          throw new AppError(
             'New summaries must start as draft or in review',
@@ -379,11 +392,31 @@ class EducationService {
          throw new AppError('Responsi not found', 404);
       }
 
+      const isSummaryEditorDemotingPublished =
+         actor.permissions.has(summaryPermissions.edit) &&
+         !actor.permissions.has(summaryPermissions.responsiEdit) &&
+         existing.status === 'PUBLISHED' &&
+         data.status === undefined;
+      if (!isSummaryEditorDemotingPublished) {
+         assertCanUpdateResponsi(
+            resolveResponsiCapabilities(actor.permissions),
+            existing.status,
+            data,
+         );
+      }
       if (data.status === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
-         this.requireSummaryPermission(actor, summaryPermissions.publish);
+         this.requireSummaryPermission(
+            actor,
+            summaryPermissions.publish,
+            summaryPermissions.responsiPublish,
+         );
       }
       if (data.status === 'ARCHIVED' && existing.status !== 'ARCHIVED') {
-         this.requireSummaryPermission(actor, summaryPermissions.archive);
+         this.requireSummaryPermission(
+            actor,
+            summaryPermissions.archive,
+            summaryPermissions.responsiPublish,
+         );
       }
       const courseChanged =
          data.course !== undefined &&
@@ -482,7 +515,11 @@ class EducationService {
    }
 
    async approveResponsi(id: string, actor: SummaryActor) {
-      this.requireSummaryPermission(actor, summaryPermissions.review);
+      this.requireSummaryPermission(
+         actor,
+         summaryPermissions.review,
+         summaryPermissions.responsiPublish,
+      );
       const existing = await repo.findResponsiById(id);
       if (!existing) throw new AppError('Responsi not found', 404);
       if (existing.status !== 'UNDER_REVIEW') {
@@ -519,8 +556,11 @@ class EducationService {
    }
 
    async deleteResponsi(id: string, actor: SummaryActor) {
-      this.requireSummaryPermission(actor, summaryPermissions.legacy);
-      await this.getResponsiById(id);
+      const existing = await this.getResponsiById(id);
+      assertCanDeleteResponsi(
+         resolveResponsiCapabilities(actor.permissions),
+         existing.status,
+      );
       await repo.deleteResponsi(id);
       return { message: 'Responsi deleted successfully' };
    }
@@ -579,6 +619,188 @@ class EducationService {
          editorIds: row.editorIds,
          createdAt: row.createdAt.toISOString(),
       }));
+   }
+
+   // Education Roles (Responsi Editor / Responsi Publisher)
+   async listEducationRoleAssignments(query: {
+      search?: string;
+      role?: EducationRoleName;
+      page?: number;
+      limit?: number;
+   }) {
+      const page = query.page ?? 1;
+      const limit = query.limit ?? 50;
+      const skip = (page - 1) * limit;
+
+      const roles = await prisma.role.findMany({
+         where: {
+            roleName: { in: [...EDUCATION_ROLE_NAMES] },
+         },
+         select: {
+            id: true,
+            roleName: true,
+            status: true,
+            roleHasPermissions: {
+               where: { permission: { status: 'ACTIVE' } },
+               select: { permission: { select: { name: true } } },
+            },
+         },
+         orderBy: { roleName: 'asc' },
+      });
+
+      const where: Prisma.UserWhereInput = {
+         status: 'ACTIVE',
+      };
+
+      if (query.role) {
+         where.userHasRoles = {
+            some: {
+               role: {
+                  roleName: query.role,
+                  status: 'ACTIVE',
+               },
+            },
+         };
+      }
+
+      if (query.search) {
+         where.OR = [
+            { name: { contains: query.search, mode: 'insensitive' } },
+            { email: { contains: query.search, mode: 'insensitive' } },
+            { nim: { contains: query.search, mode: 'insensitive' } },
+         ];
+      }
+
+      const [total, users] = await Promise.all([
+         prisma.user.count({ where }),
+         prisma.user.findMany({
+            where,
+            skip,
+            take: limit,
+            orderBy: { name: 'asc' },
+            select: {
+               id: true,
+               name: true,
+               email: true,
+               nim: true,
+               userHasRoles: {
+                  where: {
+                     role: {
+                        roleName: { in: [...EDUCATION_ROLE_NAMES] },
+                        status: 'ACTIVE',
+                     },
+                  },
+                  select: {
+                     role: { select: { roleName: true } },
+                  },
+               },
+            },
+         }),
+      ]);
+
+      return {
+         roles: roles.map((r) => ({
+            id: r.id,
+            roleName: r.roleName as EducationRoleName,
+            status: r.status,
+            permissions: r.roleHasPermissions.map((rhp) => rhp.permission.name),
+         })),
+         data: users.map((u) => ({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            nim: u.nim,
+            roles: u.userHasRoles.map(
+               (uhr) => uhr.role.roleName as EducationRoleName,
+            ),
+         })),
+         pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+         },
+      };
+   }
+
+   async grantEducationRole(userId: string, roleName: EducationRoleName) {
+      const [user, role] = await Promise.all([
+         prisma.user.findUnique({ where: { id: userId }, select: { id: true } }),
+         prisma.role.findUnique({
+            where: { roleName },
+            select: { id: true, status: true },
+         }),
+      ]);
+
+      if (!user) {
+         throw new AppError('User not found', 404);
+      }
+      if (!role || role.status !== 'ACTIVE') {
+         throw new AppError(`Education role "${roleName}" is not available`, 404);
+      }
+
+      await prisma.userHasRole.upsert({
+         where: { userId_roleId: { userId, roleId: role.id } },
+         update: {},
+         create: { userId, roleId: role.id },
+      });
+
+      const activeRoles = await prisma.userHasRole.findMany({
+         where: {
+            userId,
+            role: {
+               roleName: { in: [...EDUCATION_ROLE_NAMES] },
+               status: 'ACTIVE',
+            },
+         },
+         select: { role: { select: { roleName: true } } },
+      });
+
+      return {
+         userId,
+         roles: activeRoles.map(
+            (uhr) => uhr.role.roleName as EducationRoleName,
+         ),
+      };
+   }
+
+   async revokeEducationRole(userId: string, roleName: EducationRoleName) {
+      const [user, role] = await Promise.all([
+         prisma.user.findUnique({ where: { id: userId }, select: { id: true } }),
+         prisma.role.findUnique({
+            where: { roleName },
+            select: { id: true },
+         }),
+      ]);
+
+      if (!user) {
+         throw new AppError('User not found', 404);
+      }
+      if (!role) {
+         throw new AppError(`Education role "${roleName}" is not available`, 404);
+      }
+
+      await prisma.userHasRole.deleteMany({
+         where: { userId, roleId: role.id },
+      });
+
+      const activeRoles = await prisma.userHasRole.findMany({
+         where: {
+            userId,
+            role: {
+               roleName: { in: [...EDUCATION_ROLE_NAMES] },
+               status: 'ACTIVE',
+            },
+         },
+         select: { role: { select: { roleName: true } } },
+      });
+
+      return {
+         userId,
+         roles: activeRoles.map(
+            (uhr) => uhr.role.roleName as EducationRoleName,
+         ),
+      };
    }
 }
 

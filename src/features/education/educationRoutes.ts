@@ -8,7 +8,10 @@ import { educationService } from './educationService.js';
 import express from 'express';
 import type { Router } from 'express';
 import { requireAuth } from '@/middleware/authMiddleware.js';
-import { requirePermission } from '@/middleware/permissionMiddleware.js';
+import {
+   requireAnyPermission,
+   requirePermission,
+} from '@/middleware/permissionMiddleware.js';
 import {
    createVideo,
    deleteVideo,
@@ -26,105 +29,109 @@ import {
    putAnnouncement,
    getCourseGroup,
    getResponsi,
+   grantEducationRole,
    listCourseGroups,
+   listEducationRoleAssignments,
    listResponsiEditorCandidates,
    listResponsiVersions,
    listResponsies,
    restoreResponsiVersion,
+   revokeEducationRole,
    updateCourseGroup,
    updateResponsi,
 } from './educationController.js';
-
 import { summaryPermissions } from './educationTypes.js';
 
 const router: Router = express.Router();
 
+// All internal education endpoints require authentication
+router.use('/internal/education', requireAuth);
+
+const requireManageEducation = requirePermission(summaryPermissions.manage);
+const requireResponsiAccess = requireAnyPermission(summaryPermissions.any);
+const requireEducationRoleManager = requireAnyPermission(
+   summaryPermissions.roleManagers,
+);
+
 router
    .route('/internal/education/announcement')
-   .all(requireAuth, requirePermission('manage_education'))
+   .all(requireManageEducation)
    .get(getAnnouncement)
    .put(putAnnouncement);
 
-// Education scope protection
-router.use(
-   '/internal/education/videos',
-   requireAuth,
-   requirePermission('manage_education'),
-);
-router.use('/internal/education/course-groups', requireAuth);
-router.use(
-   '/internal/education/responsi',
-   requireAuth,
-   requirePermission(
-      summaryPermissions.legacy,
-      ...Object.values(summaryPermissions),
-   ),
-);
-
-router.route('/internal/education/videos').get(listVideos).post(createVideo);
+// Videos (manage_education only)
+router
+   .route('/internal/education/videos')
+   .get(requireManageEducation, listVideos)
+   .post(requireManageEducation, createVideo);
 
 router
    .route('/internal/education/videos/:videoId')
-   .get(getVideo)
-   .patch(updateVideo)
-   .delete(deleteVideo);
+   .get(requireManageEducation, getVideo)
+   .patch(requireManageEducation, updateVideo)
+   .delete(requireManageEducation, deleteVideo);
 
-// Course Groups
+// Course Groups (read allowed for Responsi Editor/Publisher, write for manage_education)
 router
    .route('/internal/education/course-groups')
-   .get(
-      requirePermission(
-         summaryPermissions.legacy,
-         ...Object.values(summaryPermissions),
-      ),
-      listCourseGroups,
-   )
-   .post(requirePermission(summaryPermissions.legacy), createCourseGroup);
+   .get(requireResponsiAccess, listCourseGroups)
+   .post(requireManageEducation, createCourseGroup);
 
 router
    .route('/internal/education/course-groups/:courseId')
-   .get(
-      requirePermission(
-         summaryPermissions.legacy,
-         ...Object.values(summaryPermissions),
-      ),
-      getCourseGroup,
-   )
-   .patch(requirePermission(summaryPermissions.legacy), updateCourseGroup);
+   .get(requireResponsiAccess, getCourseGroup)
+   .patch(requireManageEducation, updateCourseGroup);
 
-// Responsi
+// Responsi (stackable Responsi Editor / Responsi Publisher / manage_education)
 router.get(
    '/internal/education/responsi/editor-candidates',
+   requireResponsiAccess,
    listResponsiEditorCandidates,
 );
 router
    .route('/internal/education/responsi')
-   .get(listResponsies)
-   .post(createResponsi);
+   .get(requireResponsiAccess, listResponsies)
+   .post(requireResponsiAccess, createResponsi);
 
 router
    .route('/internal/education/responsi/:responsiId')
-   .get(getResponsi)
-   .patch(updateResponsi)
-   .delete(deleteResponsi);
+   .get(requireResponsiAccess, getResponsi)
+   .patch(requireResponsiAccess, updateResponsi)
+   .delete(requireResponsiAccess, deleteResponsi);
 
 router
    .route('/internal/education/responsi/:responsiId/versions')
-   .get(listResponsiVersions);
+   .get(requireResponsiAccess, listResponsiVersions);
 
 router.post(
    '/internal/education/responsi/:responsiId/versions/:versionId/restore',
+   requireResponsiAccess,
    restoreResponsiVersion,
 );
 
 router.post(
    '/internal/education/responsi/:responsiId/approve',
+   requireResponsiAccess,
    approveResponsi,
 );
 router.put(
    '/internal/education/responsi/:responsiId/editors',
+   requireResponsiAccess,
    assignResponsiEditors,
 );
+
+// Education Role Assignments (manage_education / manage_users / manage_roles)
+router
+   .route('/internal/education/roles')
+   .get(requireEducationRoleManager, listEducationRoleAssignments);
+
+router
+   .route('/internal/education/roles/:userId/grant')
+   .post(requireEducationRoleManager, grantEducationRole);
+
+router
+   .route('/internal/education/roles/:userId/revoke')
+   .delete(requireEducationRoleManager, revokeEducationRole);
 
 export default router;
 

@@ -1426,6 +1426,159 @@
             ],
             "type": "object"
          },
+         "EducationRoleAssignmentListResponse": {
+            "properties": {
+               "data": {
+                  "items": {
+                     "properties": {
+                        "email": {
+                           "type": "string"
+                        },
+                        "id": {
+                           "type": "string"
+                        },
+                        "name": {
+                           "type": "string"
+                        },
+                        "nim": {
+                           "nullable": true,
+                           "type": "string"
+                        },
+                        "roles": {
+                           "items": {
+                              "enum": [
+                                 "Responsi Editor",
+                                 "Responsi Publisher"
+                              ],
+                              "type": "string"
+                           },
+                           "type": "array"
+                        }
+                     },
+                     "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "nim",
+                        "roles"
+                     ],
+                     "type": "object"
+                  },
+                  "type": "array"
+               },
+               "pagination": {
+                  "properties": {
+                     "limit": {
+                        "type": "number"
+                     },
+                     "page": {
+                        "type": "number"
+                     },
+                     "total": {
+                        "type": "number"
+                     },
+                     "totalPages": {
+                        "type": "number"
+                     }
+                  },
+                  "required": [
+                     "page",
+                     "limit",
+                     "total",
+                     "totalPages"
+                  ],
+                  "type": "object"
+               },
+               "roles": {
+                  "items": {
+                     "properties": {
+                        "id": {
+                           "type": "string"
+                        },
+                        "permissions": {
+                           "items": {
+                              "type": "string"
+                           },
+                           "type": "array"
+                        },
+                        "roleName": {
+                           "enum": [
+                              "Responsi Editor",
+                              "Responsi Publisher"
+                           ],
+                           "type": "string"
+                        },
+                        "status": {
+                           "enum": [
+                              "ACTIVE",
+                              "INACTIVE"
+                           ],
+                           "type": "string"
+                        }
+                     },
+                     "required": [
+                        "id",
+                        "roleName",
+                        "status",
+                        "permissions"
+                     ],
+                     "type": "object"
+                  },
+                  "type": "array"
+               }
+            },
+            "required": [
+               "roles",
+               "data",
+               "pagination"
+            ],
+            "type": "object"
+         },
+         "EducationRoleMutationBody": {
+            "properties": {
+               "roleName": {
+                  "enum": [
+                     "Responsi Editor",
+                     "Responsi Publisher"
+                  ],
+                  "type": "string"
+               }
+            },
+            "required": [
+               "roleName"
+            ],
+            "type": "object"
+         },
+         "EducationRoleMutationResponse": {
+            "properties": {
+               "data": {
+                  "properties": {
+                     "roles": {
+                        "items": {
+                           "enum": [
+                              "Responsi Editor",
+                              "Responsi Publisher"
+                           ],
+                           "type": "string"
+                        },
+                        "type": "array"
+                     },
+                     "userId": {
+                        "type": "string"
+                     }
+                  },
+                  "required": [
+                     "userId",
+                     "roles"
+                  ],
+                  "type": "object"
+               }
+            },
+            "required": [
+               "data"
+            ],
+            "type": "object"
+         },
          "EducationUpdateCourseGroupBody": {
             "properties": {
                "code": {
@@ -12668,7 +12821,7 @@
                   "description": "Invalid input"
                },
                "403": {
-                  "description": "review_education_summary or manage_education required"
+                  "description": "review_education_summary, publish_responsi, or manage_education required"
                },
                "404": {
                   "description": "Summary not found"
@@ -12903,6 +13056,183 @@
                },
                "403": {
                   "description": "manage_education required"
+               }
+            },
+            "security": [
+               {
+                  "sessionCookie": []
+               }
+            ],
+            "tags": [
+               "Internal Education"
+            ]
+         }
+      },
+      "/api/internal/education/roles": {
+         "get": {
+            "operationId": "listEducationRoleAssignments",
+            "parameters": [
+               {
+                  "in": "query",
+                  "name": "search",
+                  "required": false,
+                  "schema": {
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "query",
+                  "name": "role",
+                  "required": false,
+                  "schema": {
+                     "enum": [
+                        "Responsi Editor",
+                        "Responsi Publisher"
+                     ],
+                     "type": "string"
+                  }
+               },
+               {
+                  "in": "query",
+                  "name": "page",
+                  "required": false,
+                  "schema": {
+                     "default": 1,
+                     "minimum": 1,
+                     "type": "integer"
+                  }
+               },
+               {
+                  "in": "query",
+                  "name": "limit",
+                  "required": false,
+                  "schema": {
+                     "default": 50,
+                     "maximum": 100,
+                     "minimum": 1,
+                     "type": "integer"
+                  }
+               }
+            ],
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/EducationRoleAssignmentListResponse"
+                        }
+                     }
+                  },
+                  "description": "List of Responsi Editor / Publisher roles and user assignments."
+               },
+               "403": {
+                  "description": "manage_education, manage_users, or manage_roles permission required"
+               }
+            },
+            "security": [
+               {
+                  "sessionCookie": []
+               }
+            ],
+            "tags": [
+               "Internal Education"
+            ]
+         }
+      },
+      "/api/internal/education/roles/{userId}/grant": {
+         "post": {
+            "operationId": "grantEducationRole",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "userId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/EducationRoleMutationBody"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/EducationRoleMutationResponse"
+                        }
+                     }
+                  },
+                  "description": "Education role granted to user."
+               },
+               "400": {
+                  "description": "Validation error"
+               },
+               "403": {
+                  "description": "manage_education, manage_users, or manage_roles permission required"
+               },
+               "404": {
+                  "description": "User or role not found"
+               }
+            },
+            "security": [
+               {
+                  "sessionCookie": []
+               }
+            ],
+            "tags": [
+               "Internal Education"
+            ]
+         }
+      },
+      "/api/internal/education/roles/{userId}/revoke": {
+         "delete": {
+            "operationId": "revokeEducationRole",
+            "parameters": [
+               {
+                  "in": "path",
+                  "name": "userId",
+                  "required": true,
+                  "schema": {
+                     "type": "string"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "$ref": "#/components/schemas/EducationRoleMutationBody"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/EducationRoleMutationResponse"
+                        }
+                     }
+                  },
+                  "description": "Education role revoked from user."
+               },
+               "400": {
+                  "description": "Validation error"
+               },
+               "403": {
+                  "description": "manage_education, manage_users, or manage_roles permission required"
+               },
+               "404": {
+                  "description": "User or role not found"
                }
             },
             "security": [

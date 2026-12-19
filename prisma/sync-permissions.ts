@@ -8,12 +8,20 @@ const prisma = new PrismaClient();
 
 async function main() {
    const systemUser = await ensureSystemUser(prisma);
-   const { created } = await syncPermissionsAndRoles(prisma, systemUser.id, {
-      grantDefaultsOnlyToNewPermissions: true,
-   });
+   const { created, createdEducationRoles } = await syncPermissionsAndRoles(
+      prisma,
+      systemUser.id,
+      {
+         grantDefaultsOnlyToNewPermissions: true,
+      },
+   );
+   const parts: string[] = [];
+   if (created.length) parts.push(`permissions: ${created.join(', ')}`);
+   if (createdEducationRoles.length)
+      parts.push(`education roles: ${createdEducationRoles.join(', ')}`);
    console.log(
-      created.length
-         ? `✅ Permissions synced. Created: ${created.join(', ')}`
+      parts.length
+         ? `✅ Permissions synced. Created ${parts.join('; ')}.`
          : '✅ Permissions synced. Nothing new.',
    );
 }

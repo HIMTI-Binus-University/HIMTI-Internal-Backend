@@ -55,6 +55,8 @@ function createFakePrisma(initial?: {
          },
       },
       role: {
+         findUnique: async ({ where }: { where: { roleName: string } }) =>
+            roles.get(where.roleName) ?? null,
          upsert: async ({ where }: { where: { roleName: string } }) =>
             ensureRole(where.roleName),
          findUniqueOrThrow: async ({ where }: { where: { roleName: string } }) =>
@@ -164,4 +166,28 @@ test('full seed mode still re-applies every default grant', async () => {
    await syncPermissionsAndRoles(db.prisma, 'system');
    assert.ok(db.has('Manager', 'manage_certificates'));
    assert.ok(db.has('DPI', 'manage_himti_kit'));
+   assert.ok(db.has('Responsi Editor', 'edit_responsi'));
+   assert.equal(db.has('Responsi Editor', 'publish_responsi'), false);
+   assert.ok(db.has('Responsi Publisher', 'publish_responsi'));
+   assert.equal(db.has('Responsi Publisher', 'edit_responsi'), false);
+});
+
+test('Responsi Editor and Responsi Publisher roles are seeded idempotently in deploy mode', async () => {
+   const db = createFakePrisma();
+   const first = await syncPermissionsAndRoles(db.prisma, 'system', {
+      grantDefaultsOnlyToNewPermissions: true,
+   });
+   assert.deepEqual(first.createdEducationRoles, [
+      'Responsi Editor',
+      'Responsi Publisher',
+   ]);
+   assert.ok(db.has('Responsi Editor', 'edit_responsi'));
+   assert.equal(db.has('Responsi Editor', 'publish_responsi'), false);
+   assert.ok(db.has('Responsi Publisher', 'publish_responsi'));
+   assert.equal(db.has('Responsi Publisher', 'edit_responsi'), false);
+
+   const second = await syncPermissionsAndRoles(db.prisma, 'system', {
+      grantDefaultsOnlyToNewPermissions: true,
+   });
+   assert.deepEqual(second.createdEducationRoles, []);
 });
