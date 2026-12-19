@@ -248,7 +248,6 @@ class EducationService {
       title: string;
       summaryType: string;
       academicPeriod: string;
-      semester: number | null;
       examType: string;
       status: ResponsiStatus;
       pic: string;
@@ -267,7 +266,6 @@ class EducationService {
          course: row.course.name,
          courseId: row.course.id,
          academicPeriod: row.academicPeriod,
-         semester: row.semester,
          examType: row.examType,
          pic: row.pic,
          status: row.status,

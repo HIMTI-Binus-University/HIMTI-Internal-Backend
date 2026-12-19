@@ -895,12 +895,6 @@
                         "name": {
                            "type": "string"
                         },
-                        "semester": {
-                           "maximum": 2147483647,
-                           "minimum": 1,
-                           "nullable": true,
-                           "type": "integer"
-                        },
                         "status": {
                            "enum": [
                               "ACTIVE",
@@ -983,12 +977,6 @@
                      "name": {
                         "type": "string"
                      },
-                     "semester": {
-                        "maximum": 2147483647,
-                        "minimum": 1,
-                        "nullable": true,
-                        "type": "integer"
-                     },
                      "status": {
                         "enum": [
                            "ACTIVE",
@@ -1066,12 +1054,6 @@
                   "maxLength": 255,
                   "minLength": 1,
                   "type": "string"
-               },
-               "semester": {
-                  "maximum": 2147483647,
-                  "minimum": 1,
-                  "nullable": true,
-                  "type": "integer"
                }
             },
             "required": [
@@ -1201,10 +1183,6 @@
                      },
                      "pic": {
                         "type": "string"
-                     },
-                     "semester": {
-                        "nullable": true,
-                        "type": "number"
                      },
                      "status": {
                         "enum": [
@@ -1633,12 +1611,6 @@
                   "maxLength": 255,
                   "minLength": 1,
                   "type": "string"
-               },
-               "semester": {
-                  "maximum": 2147483647,
-                  "minimum": 1,
-                  "nullable": true,
-                  "type": "integer"
                },
                "status": {
                   "enum": [
@@ -6151,7 +6123,6 @@
                   "items": {
                      "properties": {
                         "code": {
-                           "minLength": 1,
                            "type": "string"
                         },
                         "description": {
@@ -6202,11 +6173,6 @@
                         "name": {
                            "minLength": 1,
                            "type": "string"
-                        },
-                        "semester": {
-                           "exclusiveMinimum": true,
-                           "minimum": 0,
-                           "type": "integer"
                         }
                      },
                      "required": [
@@ -6214,7 +6180,6 @@
                         "name",
                         "icon",
                         "code",
-                        "semester",
                         "description"
                      ],
                      "type": "object"
@@ -6334,11 +6299,6 @@
                            "pattern": "^[A-Za-z0-9_-]{1,128}$",
                            "type": "string"
                         },
-                        "semester": {
-                           "exclusiveMinimum": true,
-                           "minimum": 0,
-                           "type": "integer"
-                        },
                         "title": {
                            "minLength": 1,
                            "type": "string"
@@ -6349,7 +6309,6 @@
                         "title",
                         "courseId",
                         "academicPeriod",
-                        "semester",
                         "examType",
                         "contributors"
                      ],
@@ -6502,11 +6461,6 @@
                   "pattern": "^[A-Za-z0-9_-]{1,128}$",
                   "type": "string"
                },
-               "semester": {
-                  "exclusiveMinimum": true,
-                  "minimum": 0,
-                  "type": "integer"
-               },
                "title": {
                   "minLength": 1,
                   "type": "string"
@@ -6517,7 +6471,6 @@
                "title",
                "courseId",
                "academicPeriod",
-               "semester",
                "examType",
                "contributors",
                "content"

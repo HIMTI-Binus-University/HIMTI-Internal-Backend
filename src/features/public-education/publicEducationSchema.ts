@@ -9,8 +9,7 @@ export const publicCourseSchema = z.object({
    id,
    name: title,
    icon: CourseIconSchema,
-   code: title,
-   semester: z.number().int().positive(),
+   code: z.string().trim(),
    description: z.string(),
 });
 
@@ -19,7 +18,6 @@ export const publicSummaryMetadataSchema = z.object({
    title,
    courseId: id,
    academicPeriod: title,
-   semester: z.number().int().positive(),
    examType: z.enum(['Mid Exam', 'Final Exam']),
    contributors: z.array(z.object({ id, displayName: title })),
 });
