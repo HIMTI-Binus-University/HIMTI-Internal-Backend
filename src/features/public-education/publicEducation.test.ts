@@ -95,10 +95,10 @@ test(
       try {
          await prisma.course.createMany({
             data: [
-               { id: key, code: key, name: key, semester: 2 },
+               { id: key, code: key, name: key },
                {
                   id: `${key}-hidden`,
-                  code: `${key}-hidden`,
+                  code: null,
                   name: `${key}-hidden`,
                },
             ],
@@ -178,10 +178,9 @@ test(
          assert.equal(response.status, 200);
          assert.equal(response.headers.get('cache-control'), 'no-store');
          const { courses, summaries, events } = await response.json();
-         assert.equal(
-            courses.find((course: { id: string }) => course.id === key)
-               .semester,
-            2,
+         assert.deepEqual(
+            courses.filter((course: { id: string }) => course.id.startsWith(key)),
+            [{ id: key, code: key, name: key, icon: null, description: '' }],
          );
          const visibleSummaries = summaries.filter((row: { id: string }) =>
             row.id.startsWith(key),
@@ -192,7 +191,6 @@ test(
                title: 'Summary',
                courseId: key,
                academicPeriod: '2026/2027',
-               semester: 2,
                examType: 'Mid Exam',
                contributors: [],
             },
@@ -272,7 +270,7 @@ test('catalog separates tutor videos from session recordings and handles an abse
    const hero = { text: 'Register', link: 'https://himti.or.id' };
    const video = { id: 'v', title: 'SQL', tutor: 'Raka', youtubeVideoId: 'dQw4w9WgXcQ' };
    const row = {
-      id: 'db', code: 'DB', name: 'Databases', semester: 3, icon: 'Database',
+      id: 'db', code: 'DB', name: 'Databases', icon: 'Database',
       summaryPublications: [], videos: [video],
       studyClubSessions: [{
          id: 's', title: 'Joins', type: 'Study Club', lecturer: 'Ayu', location: 'Lab',
@@ -287,4 +285,25 @@ test('catalog separates tutor videos from session recordings and handles an abse
    assert.deepEqual(data.videos, [{ ...video, courseId: 'db', youtubeUrl: data.events[0]?.recordingUrl }]);
    mock.mock.mockImplementation(async () => [[], null]);
    assert.equal((await publicEducationService.catalog()).announcement, null);
+});
+
+test('catalog and summary detail preserve the academic period without a course term', async (t) => {
+   const course = { id: 'db', code: 'DB', name: 'Databases', icon: null, description: '' };
+   const summary = { id: 'mid', title: 'SQL', academicPeriod: '2026/2027', examType: 'Mid Exam' };
+   const metadata = { ...summary, courseId: course.id, contributors: [] };
+   t.mock.method(publicEducationRepository, 'catalog', async () => [
+      [{ ...course, summaryPublications: [summary], videos: [], studyClubSessions: [] }],
+      null,
+   ]);
+   t.mock.method(publicEducationRepository, 'summary', async () => ({
+      ...summary, course, content: 'Queries',
+   }));
+
+   const catalog = await publicEducationService.catalog();
+   assert.deepEqual(catalog.courses, [course]);
+   assert.deepEqual(catalog.summaries, [metadata]);
+   assert.deepEqual(await publicEducationService.summary(summary.id), {
+      ...metadata,
+      content: publicDocument('Queries'),
+   });
 });

@@ -119,15 +119,14 @@ export function publicDocument(markdown: string) {
 
 const metadata = (
    row: { id: string; title: string; academicPeriod: string; examType: string },
-   course: { id: string; semester: number | null },
+   courseId: string,
 ) =>
    publicSummaryMetadataSchema.safeParse({
       id: row.id,
       title: row.title,
       academicPeriod: row.academicPeriod,
       examType: row.examType,
-      courseId: course.id,
-      semester: course.semester,
+      courseId,
       contributors: [],
    });
 
@@ -144,7 +143,6 @@ export const publicEducationService = {
             id: row.id,
             name: row.name,
             icon: row.icon,
-            semester: row.semester,
             code: row.code,
             description: row.description ?? '',
          });
@@ -159,7 +157,7 @@ export const publicEducationService = {
             if (result.success) videos.push(result.data);
          }
          for (const summary of row.summaryPublications) {
-            const result = metadata(summary, row);
+            const result = metadata(summary, row.id);
             if (result.success) summaries.push(result.data);
          }
          for (const event of row.studyClubSessions) {
@@ -197,7 +195,7 @@ export const publicEducationService = {
             description: row.course.description ?? '',
          }).success
       ) {
-         const result = metadata(row, row.course);
+         const result = metadata(row, row.course.id);
          if (result.success)
             return { ...result.data, content: publicDocument(row.content) };
       }

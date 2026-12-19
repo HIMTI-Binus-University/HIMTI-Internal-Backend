@@ -9824,7 +9824,6 @@ export interface components {
                 icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
-                semester?: number | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "INACTIVE";
             }[];
@@ -9840,7 +9839,6 @@ export interface components {
                 icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
-                semester?: number | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "INACTIVE";
             };
@@ -9854,7 +9852,6 @@ export interface components {
              */
             icon?: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
             name: string;
-            semester?: number | null;
         };
         EducationCreateResponsiBody: {
             academicPeriod: string;
@@ -9894,7 +9891,6 @@ export interface components {
                 id: string;
                 lastUpdated: string;
                 pic: string;
-                semester?: number | null;
                 /** @enum {string} */
                 status: "DRAFT" | "UNDER_REVIEW" | "PUBLISHED" | "ARCHIVED";
                 /** @enum {string} */
@@ -9984,7 +9980,6 @@ export interface components {
              */
             icon?: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
             name?: string;
-            semester?: number | null;
             /** @enum {string} */
             status?: "ACTIVE" | "INACTIVE";
         };
@@ -11106,7 +11101,6 @@ export interface components {
                 icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
-                semester: number;
             }[];
             events: {
                 courseId: string;
@@ -11138,7 +11132,6 @@ export interface components {
                 /** @enum {string} */
                 examType: "Mid Exam" | "Final Exam";
                 id: string;
-                semester: number;
                 title: string;
             }[];
             videos: {
@@ -11175,7 +11168,6 @@ export interface components {
             /** @enum {string} */
             examType: "Mid Exam" | "Final Exam";
             id: string;
-            semester: number;
             title: string;
         };
         RegistrationOptionsResponse: {

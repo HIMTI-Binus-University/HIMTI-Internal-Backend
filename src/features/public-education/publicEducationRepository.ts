@@ -3,8 +3,7 @@ import { prisma } from '@/config/prisma.js';
 
 const publicCourse = {
    status: 'ACTIVE',
-   semester: { gt: 0 },
-   code: { not: null, notIn: [''] },
+   code: { not: null },
 } satisfies Prisma.CourseWhereInput;
 
 const allowedExams = { in: ['Mid Exam', 'Final Exam'] };
@@ -22,12 +21,11 @@ export const publicEducationRepository = {
          [
             prisma.course.findMany({
                where: publicCourse,
-               orderBy: [{ semester: 'asc' }, { name: 'asc' }, { id: 'asc' }],
+               orderBy: [{ name: 'asc' }, { code: 'asc' }],
                select: {
                   id: true,
                   code: true,
                   name: true,
-                  semester: true,
                   description: true,
                   icon: true,
                   videos: {
@@ -83,7 +81,6 @@ export const publicEducationRepository = {
             course: {
                select: {
                   id: true,
-                  semester: true,
                   icon: true,
                   code: true,
                   name: true,

@@ -24,7 +24,6 @@ export const CreateCourseGroupSchema = z.object({
    code: z.string().trim().max(50).optional().nullable(),
    icon: CourseIconSchema.optional(),
    description: z.string().trim().max(2000).optional().nullable(),
-   semester: z.number().int().min(1).max(2147483647).nullable().optional(),
 });
 
 export const UpdateCourseGroupSchema = z.object({
@@ -38,7 +37,6 @@ export const UpdateCourseGroupSchema = z.object({
    icon: CourseIconSchema.optional(),
    description: z.string().trim().max(2000).optional().nullable(),
    status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
-   semester: CreateCourseGroupSchema.shape.semester,
 });
 
 export const CourseGroupIdParamSchema = z.object({
@@ -51,7 +49,6 @@ export const CourseGroupSchema = z.object({
    code: z.string().nullable(),
    icon: CourseIconSchema,
    description: z.string().nullable().optional(),
-   semester: CreateCourseGroupSchema.shape.semester,
    status: z.enum(['ACTIVE', 'INACTIVE']),
 });
 
@@ -142,7 +139,6 @@ export const ResponsiSummarySchema = z.object({
 
 export const ResponsiDetailSchema = ResponsiSummarySchema.extend({
    content: z.string(),
-   semester: z.number().nullable().optional(),
    approvedById: z.string().nullable().optional(),
    collaborationRevision: z.number().int().nonnegative().optional(),
    editorIds: z.array(z.string()).optional(),

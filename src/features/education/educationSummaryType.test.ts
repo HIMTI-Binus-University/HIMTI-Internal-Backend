@@ -35,7 +35,6 @@ const row = {
    ...payload,
    summaryType: 'Study Club',
    status: 'DRAFT',
-   semester: null,
    courseId: 'course-1',
    course: { id: 'course-1', name: 'Calculus', code: null },
    createdAt: new Date('2026-11-02T00:00:00Z'),
