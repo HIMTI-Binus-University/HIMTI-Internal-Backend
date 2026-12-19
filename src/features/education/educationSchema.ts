@@ -1,4 +1,19 @@
 import { z } from 'zod';
+import { isHttpUrl } from '@/utils/httpUrl.js';
+
+export const CourseIconSchema = z.enum([
+   'BookOpen', 'GraduationCap', 'Library', 'Code', 'CodeXml', 'Terminal',
+   'Braces', 'Binary', 'Database', 'Server', 'Network', 'Cloud',
+   'Cpu', 'CircuitBoard', 'Monitor', 'Laptop', 'Smartphone', 'Globe',
+   'Shield', 'Lock', 'Brain', 'Bot', 'Calculator', 'Sigma', 'ChartBar',
+   'ChartLine', 'GitBranch', 'Workflow', 'Palette', 'PenTool',
+]).nullable().describe('Lucide component name, or null for automatic detection');
+
+export const AnnouncementSchema = z.object({
+   text: z.string().trim().min(1).max(255),
+   link: z.string().trim().max(2048).regex(/^https:\/\/[^/\s\\][^\s\\]*$/i).refine(isHttpUrl),
+   active: z.boolean(),
+}).strict();
 
 export const CourseGroupListSchema = z.object({
    search: z.string().trim().optional(),
@@ -7,6 +22,7 @@ export const CourseGroupListSchema = z.object({
 export const CreateCourseGroupSchema = z.object({
    name: z.string().trim().min(1, 'Course name is required').max(255),
    code: z.string().trim().max(50).optional().nullable(),
+   icon: CourseIconSchema.optional(),
    description: z.string().trim().max(2000).optional().nullable(),
    semester: z.number().int().min(1).max(2147483647).nullable().optional(),
 });
@@ -19,6 +35,7 @@ export const UpdateCourseGroupSchema = z.object({
       .max(255)
       .optional(),
    code: z.string().trim().max(50).optional().nullable(),
+   icon: CourseIconSchema.optional(),
    description: z.string().trim().max(2000).optional().nullable(),
    status: z.enum(['ACTIVE', 'INACTIVE']).optional(),
    semester: CreateCourseGroupSchema.shape.semester,
@@ -32,6 +49,7 @@ export const CourseGroupSchema = z.object({
    id: z.string(),
    name: z.string(),
    code: z.string().nullable(),
+   icon: CourseIconSchema,
    description: z.string().nullable().optional(),
    semester: CreateCourseGroupSchema.shape.semester,
    status: z.enum(['ACTIVE', 'INACTIVE']),

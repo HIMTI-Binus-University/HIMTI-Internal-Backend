@@ -19,8 +19,8 @@ const summaryFields = {
 export const publicEducationRepository = {
    catalog() {
       return prisma.$transaction(
-         (tx) =>
-            tx.course.findMany({
+         [
+            prisma.course.findMany({
                where: publicCourse,
                orderBy: [{ semester: 'asc' }, { name: 'asc' }, { id: 'asc' }],
                select: {
@@ -29,6 +29,12 @@ export const publicEducationRepository = {
                   name: true,
                   semester: true,
                   description: true,
+                  icon: true,
+                  videos: {
+                     where: { status: 'PUBLISHED', sessionId: null },
+                     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+                     select: { id: true, title: true, tutor: true, youtubeVideoId: true },
+                  },
                   summaryPublications: {
                      where: { examType: allowedExams },
                      orderBy: [{ title: 'asc' }, { id: 'asc' }],
@@ -41,6 +47,7 @@ export const publicEducationRepository = {
                         id: true,
                         title: true,
                         type: true,
+                        lecturer: true,
                         description: true,
                         startsAt: true,
                         endsAt: true,
@@ -56,6 +63,11 @@ export const publicEducationRepository = {
                   },
                },
             }),
+            prisma.educationAnnouncement.findUnique({
+               where: { id: 'hero', active: true },
+               select: { text: true, link: true },
+            }),
+         ],
          { isolationLevel: 'RepeatableRead' },
       );
    },
@@ -70,6 +82,7 @@ export const publicEducationRepository = {
                select: {
                   id: true,
                   semester: true,
+                  icon: true,
                   code: true,
                   name: true,
                   description: true,

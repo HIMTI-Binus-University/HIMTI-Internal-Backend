@@ -13,6 +13,7 @@ import { educationRepository as repo } from './educationRepository.js';
 import { summaryPermissions } from './educationTypes.js';
 import type {
    SummaryActor,
+   Announcement,
    CourseGroupList,
    CreateCourseGroup,
    CreateResponsi,
@@ -168,6 +169,14 @@ class EducationService {
          new Uint8Array(state),
          markdown,
       );
+   }
+
+   getAnnouncement() {
+      return repo.getAnnouncement();
+   }
+
+   putAnnouncement(data: Announcement) {
+      return repo.putAnnouncement(data);
    }
 
    // Course Groups

@@ -71,6 +71,7 @@ class StudyClubRepository {
                : [{ startsAt: 'asc' }, { id: 'asc' }],
             select: {
                id: true,
+               lecturer: true,
                title: true,
                type: true,
                courseId: true,

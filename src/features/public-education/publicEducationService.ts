@@ -9,6 +9,8 @@ import { AppError } from '@/utils/appError.js';
 import { publicEducationRepository as repo } from './publicEducationRepository.js';
 import {
    publicCourseSchema,
+   publicVideoSchema,
+   publicAnnouncementSchema,
    publicEventSchema,
    publicSummaryMetadataSchema,
 } from './publicEducationSchema.js';
@@ -134,16 +136,28 @@ export const publicEducationService = {
       const courses = [];
       const summaries = [];
       const events = [];
-      for (const row of await repo.catalog()) {
+      const videos = [];
+      const [rows, hero] = await repo.catalog();
+      const announcement = publicAnnouncementSchema.safeParse(hero);
+      for (const row of rows) {
          const course = publicCourseSchema.safeParse({
             id: row.id,
             name: row.name,
+            icon: row.icon,
             semester: row.semester,
             code: row.code,
             description: row.description ?? '',
          });
          if (!course.success) continue;
          courses.push(course.data);
+         for (const video of row.videos) {
+            const result = publicVideoSchema.safeParse({
+               ...video,
+               courseId: row.id,
+               youtubeUrl: 'https://www.youtube.com/watch?v=' + video.youtubeVideoId,
+            });
+            if (result.success) videos.push(result.data);
+         }
          for (const summary of row.summaryPublications) {
             const result = metadata(summary, row);
             if (result.success) summaries.push(result.data);
@@ -153,6 +167,7 @@ export const publicEducationService = {
             const result = publicEventSchema.safeParse({
                id: event.id,
                title: event.title,
+               lecturer: event.lecturer,
                courseId: row.id,
                type: event.type,
                startsAt: event.startsAt.toISOString(),
@@ -168,7 +183,7 @@ export const publicEducationService = {
             if (result.success) events.push(result.data);
          }
       }
-      return { courses, summaries, events };
+      return { courses, summaries, events, videos, announcement: announcement.data ?? null };
    },
 
    async summary(id: string) {

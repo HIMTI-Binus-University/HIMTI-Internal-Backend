@@ -15,6 +15,7 @@ class StudyClubService {
    private format(row: StudyClubSession & { course: { name: string } }) {
       return {
          id: row.id,
+         lecturer: row.lecturer,
          title: row.title,
          type: row.type as CreateStudyClub['type'],
          courseId: row.courseId,
@@ -67,6 +68,7 @@ class StudyClubService {
    async update(id: string, payload: UpdateStudyClub, actorId: string) {
       const current = await this.get(id);
       const data = CreateStudyClubSchema.parse({
+         lecturer: current.lecturer,
          title: current.title,
          type: current.type,
          courseId: current.courseId,

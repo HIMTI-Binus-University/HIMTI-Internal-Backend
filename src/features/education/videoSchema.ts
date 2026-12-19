@@ -40,19 +40,30 @@ export const VideoListQuerySchema = z.object({
 });
 const videoFields = {
    title: z.string().trim().min(1).max(255),
-   sessionId: z.string().trim().min(1),
+   tutor: z.string().trim().min(1).max(255).nullish(),
    youtubeUrl,
 };
-export const CreateVideoSchema = z.object({
+const sourceId = z.string().trim().min(1);
+const unusedId = z.null().meta({ type: 'string', nullable: true, enum: [null] }).optional();
+const draft = z.object({
    ...videoFields,
    status: z.literal('DRAFT').optional().default('DRAFT'),
 }).strict();
+export const CreateVideoSchema = z.union([
+   draft.extend({ sessionId: sourceId, courseId: unusedId }),
+   draft.extend({ courseId: sourceId, sessionId: unusedId }),
+]);
 export const UpdateVideoSchema = z.object({
    title: videoFields.title.optional(),
-   sessionId: videoFields.sessionId.optional(),
+   sessionId: sourceId.nullish(),
+   courseId: sourceId.nullish(),
+   tutor: videoFields.tutor,
    youtubeUrl: videoFields.youtubeUrl.optional(),
    status: EducationVideoStatusSchema.optional(),
-}).strict().refine((value) => Object.keys(value).length > 0, { message: 'Provide at least one field' });
+}).strict().refine(({ sessionId, courseId }) =>
+   (sessionId === undefined && courseId === undefined) || Boolean(sessionId) !== Boolean(courseId),
+   { message: 'When changing the video source, supply exactly one session or course ID' },
+).refine((value) => Object.keys(value).length > 0, { message: 'Provide at least one field' });
 
 export const EducationSessionSchema = z.object({
    id: z.string(),
@@ -60,13 +71,17 @@ export const EducationSessionSchema = z.object({
    type: z.enum(['STUDY_CLUB', 'RESPONSI']),
    courseId: z.string(),
    course: z.object({ id: z.string(), name: z.string() }),
+   lecturer: z.string().nullable(),
    startsAt: z.string().nullable(),
 });
 export const VideoResponseSchema = z.object({
    id: z.string(),
    title: z.string(),
-   sessionId: z.string(),
-   session: EducationSessionSchema,
+   sessionId: z.string().nullable(),
+   session: EducationSessionSchema.nullable(),
+   courseId: z.string().nullable(),
+   course: EducationSessionSchema.shape.course.nullable(),
+   tutor: z.string().nullable(),
    youtubeUrl: z.string(),
    youtubeVideoId: z.string(),
    status: EducationVideoStatusSchema,

@@ -176,3 +176,9 @@ test('public sessions validate date ranges and exclude private and audit fields'
       false,
    );
 });
+
+test('lecturer credit is trimmed, clearable and cannot be blank', () => {
+   assert.equal(CreateStudyClubSchema.parse({ ...session, lecturer: ' Ayu ' }).lecturer, 'Ayu');
+   assert.equal(UpdateStudyClubSchema.parse({ lecturer: null }).lecturer, null);
+   assert.equal(UpdateStudyClubSchema.safeParse({ lecturer: ' ' }).success, false);
+});

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+   AnnouncementSchema,
    CourseGroupIdParamSchema,
    CourseGroupListSchema,
    CourseGroupSchema,
@@ -15,6 +16,7 @@ import {
    UpdateResponsiSchema,
 } from './educationSchema.js';
 
+export type Announcement = z.infer<typeof AnnouncementSchema>;
 export type CourseGroupList = z.infer<typeof CourseGroupListSchema>;
 export type CreateCourseGroup = z.infer<typeof CreateCourseGroupSchema>;
 export type UpdateCourseGroup = z.infer<typeof UpdateCourseGroupSchema>;

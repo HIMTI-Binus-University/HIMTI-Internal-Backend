@@ -22,6 +22,8 @@ import {
    createCourseGroup,
    createResponsi,
    deleteResponsi,
+   getAnnouncement,
+   putAnnouncement,
    getCourseGroup,
    getResponsi,
    listCourseGroups,
@@ -36,6 +38,12 @@ import {
 import { summaryPermissions } from './educationTypes.js';
 
 const router: Router = express.Router();
+
+router
+   .route('/internal/education/announcement')
+   .all(requireAuth, requirePermission('manage_education'))
+   .get(getAnnouncement)
+   .put(putAnnouncement);
 
 // Education scope protection
 router.use(

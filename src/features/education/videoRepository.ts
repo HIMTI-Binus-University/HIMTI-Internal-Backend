@@ -5,6 +5,7 @@ const sessionSelect = {
    id: true,
    title: true,
    type: true,
+   lecturer: true,
    courseId: true,
    course: { select: { id: true, name: true } },
    startsAt: true,
@@ -14,6 +15,9 @@ const videoSelect = {
    id: true,
    title: true,
    sessionId: true,
+   tutor: true,
+   courseId: true,
+   course: { select: { id: true, name: true } },
    youtubeUrl: true,
    youtubeVideoId: true,
    status: true,
@@ -26,13 +30,14 @@ type VideoRow = Prisma.EducationVideoGetPayload<{ select: typeof videoSelect }>;
 
 const formatVideo = ({ session, ...video }: VideoRow) => ({
    ...video,
-   session: {
+   session: session && {
       ...session,
       type: session.type === 'Study Club' ? ('STUDY_CLUB' as const) : ('RESPONSI' as const),
    },
 });
 
 export const videoRepository = {
+   findCourse: (id: string) => prisma.course.findUnique({ where: { id }, select: { id: true } }),
    findSession: (id: string) =>
       prisma.studyClubSession.findUnique({ where: { id }, select: sessionSelect }),
 

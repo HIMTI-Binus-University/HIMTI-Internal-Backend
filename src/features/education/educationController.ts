@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Request, Response } from 'express';
 import {
+   AnnouncementSchema,
    CourseGroupIdParamSchema,
    CourseGroupListSchema,
    CreateCourseGroupSchema,
@@ -12,6 +13,14 @@ import {
    UpdateResponsiSchema,
 } from './educationSchema.js';
 import { educationService as service } from './educationService.js';
+
+export const getAnnouncement = async (_req: Request, res: Response) => {
+   res.json({ data: await service.getAnnouncement() });
+};
+
+export const putAnnouncement = async (req: Request, res: Response) => {
+   res.json({ data: await service.putAnnouncement(AnnouncementSchema.parse(req.body)) });
+};
 
 // Course Groups
 export const listCourseGroups = async (req: Request, res: Response) => {
