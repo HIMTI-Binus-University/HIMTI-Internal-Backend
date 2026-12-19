@@ -1,4 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
+import {
+   EDUCATION_PERMISSION_NAMES,
+   syncEducationRoles,
+} from './seed-education-roles.js';
 
 export const SYSTEM_USER_EMAIL = 'system@himti.internal';
 
@@ -23,6 +27,12 @@ export const PERMISSION_NAMES = [
    'manage_elections',
    'manage_certificates',
    'manage_education',
+   'create_education_summary',
+   'edit_education_summary',
+   'review_education_summary',
+   'publish_education_summary',
+   'archive_education_summary',
+   ...EDUCATION_PERMISSION_NAMES,
    'manage_himti_kit',
 ] as const;
 
@@ -45,6 +55,12 @@ export const ADMIN_ONLY_PERMISSIONS: ReadonlySet<string> = new Set([
    'view_event_attendance',
    'correct_event_attendance',
    'manage_elections',
+   'create_education_summary',
+   'edit_education_summary',
+   'review_education_summary',
+   'publish_education_summary',
+   'archive_education_summary',
+   ...EDUCATION_PERMISSION_NAMES,
 ]);
 
 export function defaultRolesFor(permissionName: string): string[] {
@@ -134,6 +150,16 @@ export async function syncPermissionsAndRoles(
       }
    }
 
+   const { createdRoles: createdEducationRoles } = await syncEducationRoles(
+      prisma,
+      systemUserId,
+      permissions,
+      {
+         grantDefaultsOnlyToNew: onlyNew,
+         createdPermissions: created,
+      },
+   );
+
    const adminRole = await prisma.role.findUniqueOrThrow({
       where: { roleName: 'Admin' },
    });
@@ -151,5 +177,5 @@ export async function syncPermissionsAndRoles(
       create: { userId: systemUserId, roleId: adminRole.id },
    });
 
-   return { permissions, created: [...created] };
+   return { permissions, created: [...created], createdEducationRoles };
 }

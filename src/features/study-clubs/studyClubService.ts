@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+import type { PublicStudyClubQuerySchema } from './studyClubSchema.js';
 import type { StudyClubSession } from '@prisma/client';
 import { educationRepository } from '@/features/education/educationRepository.js';
 import { AppError } from '@/utils/appError.js';
@@ -13,6 +15,7 @@ class StudyClubService {
    private format(row: StudyClubSession & { course: { name: string } }) {
       return {
          id: row.id,
+         lecturer: row.lecturer,
          title: row.title,
          type: row.type as CreateStudyClub['type'],
          courseId: row.courseId,
@@ -25,6 +28,7 @@ class StudyClubService {
          registrationUrl: row.registrationUrl,
          capacity: row.capacity,
          isDemo: row.isDemo,
+         isPublic: row.isPublic,
          createdAt: row.createdAt.toISOString(),
          updatedAt: row.updatedAt.toISOString(),
       };
@@ -64,6 +68,7 @@ class StudyClubService {
    async update(id: string, payload: UpdateStudyClub, actorId: string) {
       const current = await this.get(id);
       const data = CreateStudyClubSchema.parse({
+         lecturer: current.lecturer,
          title: current.title,
          type: current.type,
          courseId: current.courseId,
@@ -74,11 +79,26 @@ class StudyClubService {
          meetingUrl: current.meetingUrl,
          registrationUrl: current.registrationUrl,
          capacity: current.capacity,
+         isPublic: current.isPublic,
          ...payload,
       });
       if (data.courseId !== current.courseId)
          await this.assertActiveCourse(data.courseId);
       return this.format(await repo.update(id, data, actorId));
+   }
+
+   async listPublic(query: z.infer<typeof PublicStudyClubQuerySchema>) {
+      const [data, total] = await repo.listPublic(query, new Date());
+      const { page, limit } = query;
+      return {
+         data,
+         pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+         },
+      };
    }
 }
 

@@ -1045,6 +1045,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/internal/education/announcement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEducationAnnouncement"];
+        put: operations["putEducationAnnouncement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/internal/education/course-groups": {
         parameters: {
             query?: never;
@@ -1109,6 +1125,38 @@ export interface paths {
         patch: operations["updateEducationResponsi"];
         trace?: never;
     };
+    "/api/internal/education/responsi/{responsiId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveEducationResponsi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/responsi/{responsiId}/editors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["assignEducationResponsiEditors"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/internal/education/responsi/{responsiId}/versions": {
         parameters: {
             query?: never;
@@ -1120,6 +1168,86 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/responsi/{responsiId}/versions/{versionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["restoreEducationResponsiVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/responsi/editor-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEducationResponsiEditorCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEducationRoleAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/roles/{userId}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["grantEducationRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/internal/education/roles/{userId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeEducationRole"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1167,6 +1295,7 @@ export interface paths {
         };
         get: operations["listEducationVideos"];
         put?: never;
+        /** @description Supply either sessionId or courseId. Session recordings inherit the session course. */
         post: operations["createEducationVideo"];
         delete?: never;
         options?: never;
@@ -1187,6 +1316,7 @@ export interface paths {
         delete: operations["deleteEducationVideo"];
         options?: never;
         head?: never;
+        /** @description Supply one non-null sessionId or courseId to replace the source. Omit both to preserve it. */
         patch: operations["updateEducationVideo"];
         trace?: never;
     };
@@ -7073,6 +7203,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public Education resources */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Public catalog with available session links, without document bodies */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationCatalog"];
+                    };
+                };
+                /** @description Rate limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Could not load resources */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/education/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPublicEducationSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/summaries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a published summary */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Read-only Tiptap 3 document and metadata */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationSummary"];
+                    };
+                };
+                /** @description Invalid summary ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Summary does not exist or is not public */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Rate limit exceeded */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+                /** @description Could not load resources */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicEducationError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/role": {
         parameters: {
             query?: never;
@@ -9445,6 +9719,8 @@ export interface components {
             description: string;
             /** Format: date-time */
             endsAt: string;
+            isPublic?: boolean;
+            lecturer?: string | null;
             location: string;
             meetingUrl: string;
             registrationUrl: string;
@@ -9527,12 +9803,28 @@ export interface components {
             updatedAt: string | null;
             updatedBy: string | null;
         };
+        EducationAnnouncement: {
+            active: boolean;
+            link: string;
+            text: string;
+        };
         EducationCourseGroupListResponse: {
             data: {
                 code: string | null;
+                counts: {
+                    schedules: number;
+                    summaries: number;
+                    videos: number;
+                };
                 description?: string | null;
+                /**
+                 * @description Lucide component name, or null for automatic detection
+                 * @enum {string|null}
+                 */
+                icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
+                semester?: number | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "INACTIVE";
             }[];
@@ -9541,8 +9833,14 @@ export interface components {
             data: {
                 code: string | null;
                 description?: string | null;
+                /**
+                 * @description Lucide component name, or null for automatic detection
+                 * @enum {string|null}
+                 */
+                icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
                 id: string;
                 name: string;
+                semester?: number | null;
                 /** @enum {string} */
                 status: "ACTIVE" | "INACTIVE";
             };
@@ -9550,7 +9848,13 @@ export interface components {
         EducationCreateCourseGroupBody: {
             code?: string | null;
             description?: string | null;
+            /**
+             * @description Lucide component name, or null for automatic detection
+             * @enum {string|null}
+             */
+            icon?: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
             name: string;
+            semester?: number | null;
         };
         EducationCreateResponsiBody: {
             academicPeriod: string;
@@ -9575,10 +9879,17 @@ export interface components {
         EducationResponsiDetailResponse: {
             data: {
                 academicPeriod: string;
+                approvedById?: string | null;
+                collaborationRevision?: number;
                 content: string;
                 course: string;
                 courseId: string;
                 createdAt: string;
+                editorIds?: string[];
+                editors?: {
+                    id: string;
+                    name: string;
+                }[];
                 examType: string;
                 id: string;
                 lastUpdated: string;
@@ -9616,20 +9927,64 @@ export interface components {
         };
         EducationResponsiVersionListResponse: {
             data: {
+                author: string | null;
                 content: string;
                 createdAt: string;
                 createdBy: string | null;
+                editorIds: string[];
+                editorNames: string[];
                 id: string;
                 responsiId: string;
+                reviewerId: string | null;
+                reviewerName: string | null;
                 /** @enum {string} */
                 status: "DRAFT" | "UNDER_REVIEW" | "PUBLISHED" | "ARCHIVED";
                 version: string;
             }[];
         };
+        EducationRoleAssignmentListResponse: {
+            data: {
+                email: string;
+                id: string;
+                name: string;
+                nim: string | null;
+                roles: ("Responsi Editor" | "Responsi Publisher")[];
+            }[];
+            pagination: {
+                limit: number;
+                page: number;
+                total: number;
+                totalPages: number;
+            };
+            roles: {
+                id: string;
+                permissions: string[];
+                /** @enum {string} */
+                roleName: "Responsi Editor" | "Responsi Publisher";
+                /** @enum {string} */
+                status: "ACTIVE" | "INACTIVE";
+            }[];
+        };
+        EducationRoleMutationBody: {
+            /** @enum {string} */
+            roleName: "Responsi Editor" | "Responsi Publisher";
+        };
+        EducationRoleMutationResponse: {
+            data: {
+                roles: ("Responsi Editor" | "Responsi Publisher")[];
+                userId: string;
+            };
+        };
         EducationUpdateCourseGroupBody: {
             code?: string | null;
             description?: string | null;
+            /**
+             * @description Lucide component name, or null for automatic detection
+             * @enum {string|null}
+             */
+            icon?: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
             name?: string;
+            semester?: number | null;
             /** @enum {string} */
             status?: "ACTIVE" | "INACTIVE";
         };
@@ -9647,6 +10002,8 @@ export interface components {
             title?: string;
         };
         EducationVideoCreate: {
+            /** @enum {string|null} */
+            courseId?: null;
             sessionId: string;
             /**
              * @default DRAFT
@@ -9654,10 +10011,28 @@ export interface components {
              */
             status: "DRAFT";
             title: string;
+            tutor?: string | null;
+            youtubeUrl: string;
+        } | {
+            courseId: string;
+            /** @enum {string|null} */
+            sessionId?: null;
+            /**
+             * @default DRAFT
+             * @enum {string}
+             */
+            status: "DRAFT";
+            title: string;
+            tutor?: string | null;
             youtubeUrl: string;
         };
         EducationVideoListResponse: {
             data: {
+                course: {
+                    id: string;
+                    name: string;
+                } | null;
+                courseId: string | null;
                 createdAt: string;
                 id: string;
                 session: {
@@ -9667,15 +10042,17 @@ export interface components {
                     };
                     courseId: string;
                     id: string;
+                    lecturer: string | null;
                     startsAt: string | null;
                     title: string;
                     /** @enum {string} */
                     type: "STUDY_CLUB" | "RESPONSI";
-                };
-                sessionId: string;
+                } | null;
+                sessionId: string | null;
                 /** @enum {string} */
                 status: "DRAFT" | "PUBLISHED";
                 title: string;
+                tutor: string | null;
                 updatedAt: string;
                 youtubeUrl: string;
                 youtubeVideoId: string;
@@ -9689,6 +10066,11 @@ export interface components {
         };
         EducationVideoSingleResponse: {
             data: {
+                course: {
+                    id: string;
+                    name: string;
+                } | null;
+                courseId: string | null;
                 createdAt: string;
                 id: string;
                 session: {
@@ -9698,25 +10080,29 @@ export interface components {
                     };
                     courseId: string;
                     id: string;
+                    lecturer: string | null;
                     startsAt: string | null;
                     title: string;
                     /** @enum {string} */
                     type: "STUDY_CLUB" | "RESPONSI";
-                };
-                sessionId: string;
+                } | null;
+                sessionId: string | null;
                 /** @enum {string} */
                 status: "DRAFT" | "PUBLISHED";
                 title: string;
+                tutor: string | null;
                 updatedAt: string;
                 youtubeUrl: string;
                 youtubeVideoId: string;
             };
         };
         EducationVideoUpdate: {
-            sessionId?: string;
+            courseId?: string | null;
+            sessionId?: string | null;
             /** @enum {string} */
             status?: "DRAFT" | "PUBLISHED";
             title?: string;
+            tutor?: string | null;
             youtubeUrl?: string;
         };
         ElectionCandidateListResponse: {
@@ -10705,6 +11091,93 @@ export interface components {
             /** @enum {string} */
             msg: "success";
         };
+        PublicEducationCatalog: {
+            announcement: {
+                link: string;
+                text: string;
+            } | null;
+            courses: {
+                code: string;
+                description: string;
+                /**
+                 * @description Lucide component name, or null for automatic detection
+                 * @enum {string|null}
+                 */
+                icon: "BookOpen" | "GraduationCap" | "Library" | "Code" | "CodeXml" | "Terminal" | "Braces" | "Binary" | "Database" | "Server" | "Network" | "Cloud" | "Cpu" | "CircuitBoard" | "Monitor" | "Laptop" | "Smartphone" | "Globe" | "Shield" | "Lock" | "Brain" | "Bot" | "Calculator" | "Sigma" | "ChartBar" | "ChartLine" | "GitBranch" | "Workflow" | "Palette" | "PenTool" | null;
+                id: string;
+                name: string;
+                semester: number;
+            }[];
+            events: {
+                courseId: string;
+                description: string;
+                /** Format: date-time */
+                endsAt: string;
+                id: string;
+                lecturer: string | null;
+                location: string;
+                /** Format: uri */
+                meetingUrl?: string;
+                quota?: number;
+                recordingUrl?: string;
+                /** Format: uri */
+                registrationUrl?: string;
+                /** Format: date-time */
+                startsAt: string;
+                title: string;
+                /** @enum {string} */
+                type: "Study Club" | "Responsi";
+            }[];
+            summaries: {
+                academicPeriod: string;
+                contributors: {
+                    displayName: string;
+                    id: string;
+                }[];
+                courseId: string;
+                /** @enum {string} */
+                examType: "Mid Exam" | "Final Exam";
+                id: string;
+                semester: number;
+                title: string;
+            }[];
+            videos: {
+                courseId: string;
+                id: string;
+                title: string;
+                tutor: string | null;
+                youtubeUrl: string;
+                youtubeVideoId: string;
+            }[];
+        };
+        PublicEducationError: {
+            error: {
+                code: string;
+                message: string;
+            };
+        };
+        PublicEducationSummary: {
+            academicPeriod: string;
+            content: {
+                content: ({
+                    type: string;
+                } & {
+                    [key: string]: unknown;
+                })[];
+                /** @enum {string} */
+                type: "doc";
+            };
+            contributors: {
+                displayName: string;
+                id: string;
+            }[];
+            courseId: string;
+            /** @enum {string} */
+            examType: "Mid Exam" | "Final Exam";
+            id: string;
+            semester: number;
+            title: string;
+        };
         RegistrationOptionsResponse: {
             data: {
                 binusRegions: {
@@ -10803,6 +11276,8 @@ export interface components {
                 endsAt: string;
                 id: string;
                 isDemo: boolean;
+                isPublic?: boolean;
+                lecturer: string | null;
                 location: string;
                 meetingUrl: string;
                 registrationUrl: string;
@@ -10831,6 +11306,8 @@ export interface components {
                 endsAt: string;
                 id: string;
                 isDemo: boolean;
+                isPublic?: boolean;
+                lecturer: string | null;
                 location: string;
                 meetingUrl: string;
                 registrationUrl: string;
@@ -10900,6 +11377,8 @@ export interface components {
             description?: string;
             /** Format: date-time */
             endsAt?: string;
+            isPublic?: boolean;
+            lecturer?: string | null;
             location?: string;
             meetingUrl?: string;
             registrationUrl?: string;
@@ -12319,6 +12798,82 @@ export interface operations {
             };
         };
     };
+    getEducationAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Education hero announcement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EducationAnnouncement"] & unknown;
+                    };
+                };
+            };
+            /** @description Invalid announcement */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    putEducationAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EducationAnnouncement"];
+            };
+        };
+        responses: {
+            /** @description Education hero announcement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EducationAnnouncement"];
+                    };
+                };
+            };
+            /** @description Invalid announcement */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listEducationCourseGroups: {
         parameters: {
             query?: never;
@@ -12328,7 +12883,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Course groups available to Education. */
+            /** @description Course groups with totals for all linked summaries, sessions, and videos. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12674,6 +13229,119 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Review required, unsaved edits, or concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    approveEducationResponsi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                responsiId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Summary updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationResponsiDetailResponse"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description review_education_summary, publish_responsi, or manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Summary not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid status or concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assignEducationResponsiEditors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                responsiId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    editorIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Summary updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationResponsiDetailResponse"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Summary not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid status or concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     listEducationResponsiVersions: {
@@ -12704,6 +13372,217 @@ export interface operations {
                 content?: never;
             };
             /** @description Responsi not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    restoreEducationResponsiVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                responsiId: string;
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published Markdown restored into review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationResponsiDetailResponse"];
+                };
+            };
+            /** @description manage_education permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Published summary version not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Concurrent update */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listEducationResponsiEditorCandidates: {
+        parameters: {
+            query: {
+                search: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active education editors matching the search */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid search */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listEducationRoleAssignments: {
+        parameters: {
+            query?: {
+                search?: string;
+                role?: "Responsi Editor" | "Responsi Publisher";
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of Responsi Editor / Publisher roles and user assignments. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationRoleAssignmentListResponse"];
+                };
+            };
+            /** @description manage_education, manage_users, or manage_roles permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    grantEducationRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EducationRoleMutationBody"];
+            };
+        };
+        responses: {
+            /** @description Education role granted to user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationRoleMutationResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education, manage_users, or manage_roles permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User or role not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeEducationRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EducationRoleMutationBody"];
+            };
+        };
+        responses: {
+            /** @description Education role revoked from user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EducationRoleMutationResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description manage_education, manage_users, or manage_roles permission required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User or role not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -12992,14 +13871,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Session not found */
+            /** @description Session or course not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Session no longer available */
+            /** @description Session or course no longer available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13130,14 +14009,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Video or session not found */
+            /** @description Video, course or session not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Session no longer available */
+            /** @description Session or course no longer available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -17331,6 +18210,72 @@ export interface operations {
             };
             /** @description Proof exceeds 1572864 bytes. */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPublicEducationSessions: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                courseId?: string;
+                from?: string;
+                to?: string;
+                view?: "all" | "upcoming" | "recent-recordings";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public session details and published recordings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            capacity: number | null;
+                            course: {
+                                id: string;
+                                name: string;
+                            };
+                            courseId: string;
+                            description: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            id: string;
+                            lecturer?: string | null;
+                            location: string;
+                            registrationUrl: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            title: string;
+                            /** @enum {string} */
+                            type: "Study Club" | "Responsi";
+                            videos: {
+                                id: string;
+                                title: string;
+                                youtubeUrl: string;
+                            }[];
+                        }[];
+                        pagination: {
+                            limit: number;
+                            page: number;
+                            total: number;
+                            totalPages: number;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid query */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

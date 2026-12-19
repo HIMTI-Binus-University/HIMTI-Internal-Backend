@@ -42,6 +42,7 @@ declare global {
       interface Locals {
          user: typeof auth.$Infer.Session.user;
          session: typeof auth.$Infer.Session.session;
+         permissions?: Set<string>;
       }
    }
 }

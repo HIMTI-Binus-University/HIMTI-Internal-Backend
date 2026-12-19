@@ -1,0 +1,290 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import express from 'express';
+import { apiCors } from '@/config/cors.js';
+import { prisma } from '@/config/prisma.js';
+import router from './publicEducationRoutes.js';
+import { publicEducationRepository } from './publicEducationRepository.js';
+import { publicDocument, publicEducationService } from './publicEducationService.js';
+
+test('Education origins can read only the public Education endpoints without credentials', async () => {
+   const app = express();
+   app.use(apiCors);
+   app.use((_req, res) => res.sendStatus(200));
+   const server = app.listen(0, '127.0.0.1');
+   await new Promise<void>((resolve) => server.once('listening', resolve));
+   const address = server.address();
+   assert.ok(address && typeof address !== 'string');
+   const base = `http://127.0.0.1:${address.port}`;
+   const education = 'https://dev-education.himtibinus.or.id';
+   const admin = 'https://dev-admin.himtibinus.or.id';
+
+   try {
+      const cases = [
+         ['/api/public/catalog', education, education, null],
+         ['/api/public/summaries/example', education, education, null],
+         ['/api/public/catalog', `${education}.example`, null, 'true'],
+         ['/api/auth/get-session', education, null, 'true'],
+         ['/api/internal/education/course-groups', education, null, 'true'],
+         ['/api/public/catalog', admin, admin, 'true'],
+      ] as const;
+      for (const [path, origin, allowOrigin, allowCredentials] of cases) {
+         const response = await fetch(`${base}${path}`, {
+            headers: { Origin: origin },
+         });
+         assert.equal(
+            response.headers.get('access-control-allow-origin'),
+            allowOrigin,
+         );
+         assert.equal(
+            response.headers.get('access-control-allow-credentials'),
+            allowCredentials,
+         );
+         await response.text();
+      }
+   } finally {
+      await new Promise<void>((resolve, reject) => {
+         server.close((error) => (error ? reject(error) : resolve()));
+      });
+   }
+});
+
+test('Tiptap converts stored Markdown without exposing unsafe URLs or raw HTML nodes', () => {
+   const doc = publicDocument(
+      '# Section\n\n**Bold** $x^2$ [safe](https://example.org) [bad](javascript:alert) [private](https://u:p@example.org) [signed](https://example.org/?token=secret) [local](https://127.0.0.1/)\n\n' +
+         '![Diagram](https://example.org/diagram.png)\n\n![Unsafe](http://example.org/diagram.png)\n\n' +
+         '| A | B |\n|---|---|\n| 1 | 2 |\n\n```python\nprint(1)\n```\n\n<b>text</b>',
+   );
+   const json = JSON.stringify(doc);
+   for (const type of [
+      'heading',
+      'bold',
+      'inlineMath',
+      'link',
+      'image',
+      'table',
+      'codeBlock',
+   ])
+      assert.ok(json.includes(`"type":"${type}"`), type);
+   assert.match(json, /"level":2/);
+   assert.doesNotMatch(
+      json,
+      /javascript:|https:\/\/u:p|http:\/\/example|token=secret|127\.0\.0\.1|"type":"html"/,
+   );
+   assert.deepEqual(publicDocument(''), { type: 'doc', content: [] });
+   assert.throws(() => publicDocument('a'.repeat(256 * 1024 + 1)));
+   assert.throws(() => publicDocument(`$${'a'.repeat(2049)}$`));
+});
+
+test(
+   'public endpoints use the DB and never return drafts, private sessions or internal fields',
+   {
+      skip: process.env.RUN_PUBLIC_EDUCATION_DB_TESTS !== 'true',
+   },
+   async () => {
+      const key = `public-test-${crypto.randomUUID().slice(0, 12)}`;
+      const app = express();
+      app.use('/api/public', router);
+      const server = app.listen(0, '127.0.0.1');
+      await new Promise<void>((resolve) => server.once('listening', resolve));
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const base =
+         process.env.PUBLIC_EDUCATION_TEST_URL ??
+         `http://127.0.0.1:${address.port}/api/public`;
+      try {
+         await prisma.course.createMany({
+            data: [
+               { id: key, code: key, name: key, semester: 2 },
+               {
+                  id: `${key}-hidden`,
+                  code: `${key}-hidden`,
+                  name: `${key}-hidden`,
+               },
+            ],
+         });
+         const content = '## Markdown\n\n**Never stored as JSON.**';
+         const summary = {
+            title: 'Summary',
+            content,
+            pic: 'Private PIC',
+            academicPeriod: '2026/2027',
+            examType: 'Mid Exam',
+            status: 'PUBLISHED' as const,
+         };
+         await prisma.responsi.createMany({
+            data: [
+               { ...summary, id: key, courseId: key },
+               {
+                  ...summary,
+                  id: `${key}-draft`,
+                  courseId: key,
+                  status: 'DRAFT',
+               },
+               { ...summary, id: `${key}-hidden`, courseId: `${key}-hidden` },
+            ],
+         });
+         await prisma.responsiPublication.create({
+            data: {
+               id: key,
+               courseId: key,
+               title: summary.title,
+               academicPeriod: summary.academicPeriod,
+               examType: summary.examType,
+               content,
+            },
+         });
+         const session = {
+            title: 'Session',
+            courseId: key,
+            type: 'Responsi',
+            startsAt: new Date('2026-11-23T19:00:00Z'),
+            endsAt: new Date('2026-11-23T20:00:00Z'),
+            createdBy: 'Private user',
+            updatedBy: 'Private user',
+            meetingUrl: 'https://zoom.us/j/123456789?pwd=meeting-passcode',
+            registrationUrl: 'https://example.org/registrants',
+         };
+         await prisma.studyClubSession.createMany({
+            data: [
+               { ...session, id: key, isPublic: true },
+               {
+                  ...session,
+                  id: `${key}-partial`,
+                  isPublic: true,
+                  meetingUrl: '',
+               },
+               {
+                  ...session,
+                  id: `${key}-unsafe`,
+                  isPublic: true,
+                  meetingUrl: 'https://user:password@example.org/meeting',
+                  registrationUrl: 'http://example.org/register',
+               },
+               { ...session, id: `${key}-private` },
+               { ...session, id: `${key}-demo`, isPublic: true, isDemo: true },
+            ],
+         });
+         await prisma.educationVideo.create({
+            data: {
+               sessionId: key,
+               title: 'Recording',
+               youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ',
+               youtubeVideoId: 'dQw4w9WgXcQ',
+               status: 'PUBLISHED',
+            },
+         });
+         const response = await fetch(`${base}/catalog`);
+         assert.equal(response.status, 200);
+         assert.equal(response.headers.get('cache-control'), 'no-store');
+         const { courses, summaries, events } = await response.json();
+         assert.equal(
+            courses.find((course: { id: string }) => course.id === key)
+               .semester,
+            2,
+         );
+         const visibleSummaries = summaries.filter((row: { id: string }) =>
+            row.id.startsWith(key),
+         );
+         assert.deepEqual(visibleSummaries, [
+            {
+               id: key,
+               title: 'Summary',
+               courseId: key,
+               academicPeriod: '2026/2027',
+               semester: 2,
+               examType: 'Mid Exam',
+               contributors: [],
+            },
+         ]);
+         const eventMetadata = {
+            title: 'Session',
+            lecturer: null,
+            courseId: key,
+            type: 'Responsi',
+            startsAt: '2026-11-23T19:00:00.000Z',
+            endsAt: '2026-11-23T20:00:00.000Z',
+            location: '',
+            description: '',
+         };
+         assert.deepEqual(
+            events.filter((row: { id: string }) => row.id.startsWith(key)),
+            [
+               {
+                  ...eventMetadata,
+                  id: key,
+                  meetingUrl: session.meetingUrl,
+                  registrationUrl: session.registrationUrl,
+                  recordingUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+               },
+               {
+                  ...eventMetadata,
+                  id: `${key}-partial`,
+                  registrationUrl: session.registrationUrl,
+               },
+               { ...eventMetadata, id: `${key}-unsafe` },
+            ],
+         );
+         const detail = await fetch(`${base}/summaries/${key}`);
+         assert.equal(detail.status, 200);
+         assert.deepEqual(await detail.json(), {
+            ...visibleSummaries[0],
+            content: publicDocument(content),
+         });
+         assert.equal((await fetch(`${base}/summaries/bad.id`)).status, 400);
+         await prisma.$transaction([
+            prisma.responsi.update({
+               where: { id: key },
+               data: { status: 'ARCHIVED' },
+            }),
+            prisma.responsiPublication.delete({ where: { id: key } }),
+         ]);
+         for (const id of [
+            key,
+            `${key}-draft`,
+            `${key}-hidden`,
+            `${key}-missing`,
+         ]) {
+            const result = await fetch(`${base}/summaries/${id}`);
+            assert.equal(result.status, 404);
+            assert.deepEqual(await result.json(), {
+               error: { code: 'NOT_FOUND', message: 'Not found' },
+            });
+         }
+         assert.equal(
+            (await prisma.responsi.findUniqueOrThrow({ where: { id: key } }))
+               .content,
+            content,
+         );
+      } finally {
+         server.close();
+         await prisma.educationVideo.deleteMany({ where: { sessionId: key } });
+         await prisma.studyClubSession.deleteMany({ where: { courseId: key } });
+         await prisma.course.deleteMany({
+            where: { id: { in: [key, `${key}-hidden`] } },
+         });
+         await prisma.$disconnect();
+      }
+   },
+);
+
+test('catalog separates tutor videos from session recordings and handles an absent hero', async (t) => {
+   const hero = { text: 'Register', link: 'https://himti.or.id' };
+   const video = { id: 'v', title: 'SQL', tutor: 'Raka', youtubeVideoId: 'dQw4w9WgXcQ' };
+   const row = {
+      id: 'db', code: 'DB', name: 'Databases', semester: 3, icon: 'Database',
+      summaryPublications: [], videos: [video],
+      studyClubSessions: [{
+         id: 's', title: 'Joins', type: 'Study Club', lecturer: 'Ayu', location: 'Lab',
+         description: '', startsAt: new Date(0), endsAt: new Date(1000), videos: [video],
+      }],
+   };
+   const mock = t.mock.method(publicEducationRepository, 'catalog', async () => [[row], hero]);
+   const data = await publicEducationService.catalog();
+   assert.deepEqual(data.announcement, hero);
+   assert.equal(data.courses[0]?.icon, 'Database');
+   assert.equal(data.events[0]?.lecturer, 'Ayu');
+   assert.deepEqual(data.videos, [{ ...video, courseId: 'db', youtubeUrl: data.events[0]?.recordingUrl }]);
+   mock.mock.mockImplementation(async () => [[], null]);
+   assert.equal((await publicEducationService.catalog()).announcement, null);
+});

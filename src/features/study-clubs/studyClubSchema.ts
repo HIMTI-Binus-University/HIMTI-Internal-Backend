@@ -16,6 +16,7 @@ const optionalLink = z
 
 const sessionFields = z
    .object({
+      lecturer: z.string().trim().min(1).max(255).nullish(),
       title: z.string().trim().min(1).max(255),
       type: z.enum(['Study Club', 'Responsi']),
       courseId: z.string().trim().min(1).max(100),
@@ -26,6 +27,7 @@ const sessionFields = z
       meetingUrl: optionalLink,
       registrationUrl: optionalLink,
       capacity: z.number().int().min(1).max(2_147_483_647).nullable(),
+      isPublic: z.boolean().optional(),
    })
    .strict();
 
@@ -60,6 +62,7 @@ export const StudyClubListQuerySchema = z.object({
 });
 
 export const StudyClubSessionSchema = sessionFields.extend({
+   lecturer: z.string().nullable(),
    id: z.string(),
    course: z.string(),
    isDemo: z.boolean(),
@@ -80,3 +83,48 @@ export const StudyClubListResponseSchema = z.object({
       totalPages: z.number(),
    }),
 });
+
+export const PublicStudyClubQuerySchema = StudyClubListQuerySchema.pick({
+   page: true,
+   limit: true,
+})
+   .extend({
+      courseId: z.string().trim().min(1).max(100).optional(),
+      from: z.iso.datetime({ offset: true }).optional(),
+      to: z.iso.datetime({ offset: true }).optional(),
+      view: z.enum(['all', 'upcoming', 'recent-recordings']).default('all'),
+   })
+   .refine(
+      ({ from, to }) => !from || !to || Date.parse(from) < Date.parse(to),
+      { path: ['to'], message: 'End of date range must be after the start' },
+   );
+
+export const PublicStudyClubSessionSchema = sessionFields
+   .pick({
+      lecturer: true,
+      title: true,
+      type: true,
+      courseId: true,
+      description: true,
+      startsAt: true,
+      endsAt: true,
+      location: true,
+      registrationUrl: true,
+      capacity: true,
+   })
+   .extend({
+      id: z.string(),
+      course: z.object({ id: z.string(), name: z.string() }),
+      videos: z.array(
+         z.object({
+            id: z.string(),
+            title: z.string(),
+            youtubeUrl: z.string(),
+         }),
+      ),
+   });
+
+export const PublicStudyClubListResponseSchema =
+   StudyClubListResponseSchema.extend({
+      data: z.array(PublicStudyClubSessionSchema),
+   });

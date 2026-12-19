@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+   AnnouncementSchema,
    CreateCourseGroupSchema,
    CreateResponsiSchema,
    ResponsiListQuerySchema,
@@ -82,4 +83,17 @@ test('update responsi allows partial fields and status changes', () => {
       content: 'Updated content',
    });
    assert.equal(valid.success, true);
+});
+
+test('course icons use Lucide names and null restores automatic detection', () => {
+   assert.equal(CreateCourseGroupSchema.parse({ name: 'SQL', icon: 'Database' }).icon, 'Database');
+   assert.equal(UpdateCourseGroupSchema.parse({ icon: null }).icon, null);
+   assert.equal(UpdateCourseGroupSchema.safeParse({ icon: 'unknown' }).success, false);
+});
+
+test('hero requires text, a public HTTPS link and a boolean toggle', () => {
+   const hero = { text: ' Register ', link: 'https://himti.or.id', active: false };
+   assert.equal(AnnouncementSchema.parse(hero).text, 'Register');
+   for (const patch of [{ text: ' ' }, { active: 'false' }, { link: 'javascript:alert(1)' }, { link: 'https://user@example.com' }])
+      assert.equal(AnnouncementSchema.safeParse({ ...hero, ...patch }).success, false);
 });
