@@ -188,3 +188,60 @@ export const ResponsiEditorsSchema = z.object({
       .max(100)
       .transform((ids) => [...new Set(ids)]),
 });
+
+// ==========================================
+// EDUCATION ROLE ASSIGNMENT SCHEMAS
+// ==========================================
+
+export const EducationRoleNameEnum = z.enum([
+   'Responsi Editor',
+   'Responsi Publisher',
+]);
+
+export const EducationRoleListQuerySchema = z.object({
+   search: z.string().trim().optional(),
+   role: EducationRoleNameEnum.optional(),
+   page: z.coerce.number().int().min(1).optional().default(1),
+   limit: z.coerce.number().int().min(1).max(100).optional().default(50),
+});
+
+export const EducationRoleUserIdParamSchema = z.object({
+   userId: z.string().min(1),
+});
+
+export const EducationRoleMutationBodySchema = z.object({
+   roleName: EducationRoleNameEnum,
+});
+
+export const EducationRoleInfoSchema = z.object({
+   id: z.string(),
+   roleName: EducationRoleNameEnum,
+   status: z.enum(['ACTIVE', 'INACTIVE']),
+   permissions: z.array(z.string()),
+});
+
+export const EducationUserRoleAssignmentSchema = z.object({
+   id: z.string(),
+   name: z.string(),
+   email: z.string(),
+   nim: z.string().nullable(),
+   roles: z.array(EducationRoleNameEnum),
+});
+
+export const EducationRoleAssignmentListResponseSchema = z.object({
+   roles: z.array(EducationRoleInfoSchema),
+   data: z.array(EducationUserRoleAssignmentSchema),
+   pagination: z.object({
+      page: z.number(),
+      limit: z.number(),
+      total: z.number(),
+      totalPages: z.number(),
+   }),
+});
+
+export const EducationRoleMutationResponseSchema = z.object({
+   data: z.object({
+      userId: z.string(),
+      roles: z.array(EducationRoleNameEnum),
+   }),
+});

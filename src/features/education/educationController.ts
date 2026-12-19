@@ -6,6 +6,9 @@ import {
    CourseGroupListSchema,
    CreateCourseGroupSchema,
    CreateResponsiSchema,
+   EducationRoleListQuerySchema,
+   EducationRoleMutationBodySchema,
+   EducationRoleUserIdParamSchema,
    ResponsiEditorsSchema,
    ResponsiIdParamSchema,
    ResponsiListQuerySchema,
@@ -132,4 +135,28 @@ export const listResponsiEditorCandidates = async (
    const search = z.string().trim().min(2).max(100).parse(req.query.search);
    const actor = await service.summaryActor(res.locals.user.id);
    res.json({ data: await service.findEditorCandidates(search, actor) });
+};
+
+// Education Roles
+export const listEducationRoleAssignments = async (
+   req: Request,
+   res: Response,
+) => {
+   const query = EducationRoleListQuerySchema.parse(req.query);
+   const result = await service.listEducationRoleAssignments(query);
+   res.json(result);
+};
+
+export const grantEducationRole = async (req: Request, res: Response) => {
+   const { userId } = EducationRoleUserIdParamSchema.parse(req.params);
+   const { roleName } = EducationRoleMutationBodySchema.parse(req.body);
+   const result = await service.grantEducationRole(userId, roleName);
+   res.json({ data: result });
+};
+
+export const revokeEducationRole = async (req: Request, res: Response) => {
+   const { userId } = EducationRoleUserIdParamSchema.parse(req.params);
+   const { roleName } = EducationRoleMutationBodySchema.parse(req.body);
+   const result = await service.revokeEducationRole(userId, roleName);
+   res.json({ data: result });
 };

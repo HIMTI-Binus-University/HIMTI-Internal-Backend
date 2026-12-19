@@ -7,6 +7,10 @@ import {
    CourseGroupSingleResponseSchema,
    CreateCourseGroupSchema,
    CreateResponsiSchema,
+   EducationRoleAssignmentListResponseSchema,
+   EducationRoleListQuerySchema,
+   EducationRoleMutationBodySchema,
+   EducationRoleMutationResponseSchema,
    ResponsiDetailResponseSchema,
    ResponsiListResponseSchema,
    ResponsiListQuerySchema,
@@ -103,6 +107,18 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
    const ResponsiVersionListResponse = registry.register(
       'EducationResponsiVersionListResponse',
       ResponsiVersionListResponseSchema,
+   );
+   const EducationRoleAssignmentListResponse = registry.register(
+      'EducationRoleAssignmentListResponse',
+      EducationRoleAssignmentListResponseSchema,
+   );
+   const EducationRoleMutationBody = registry.register(
+      'EducationRoleMutationBody',
+      EducationRoleMutationBodySchema,
+   );
+   const EducationRoleMutationResponse = registry.register(
+      'EducationRoleMutationResponse',
+      EducationRoleMutationResponseSchema,
    );
 
    // Course Groups Paths
@@ -369,6 +385,7 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
          409: { description: 'Concurrent update' },
       },
    });
+
    registry.registerPath({
       method: 'post',
       path: '/api/internal/education/responsi/{responsiId}/approve',
@@ -386,7 +403,7 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
          400: { description: 'Invalid input' },
          403: {
             description:
-               'review_education_summary or manage_education required',
+               'review_education_summary, publish_responsi, or manage_education required',
          },
          404: { description: 'Summary not found' },
          409: { description: 'Invalid status or concurrent update' },
@@ -419,6 +436,91 @@ export const registerEducationDocs = (registry: OpenAPIRegistry) => {
          403: { description: 'manage_education required' },
          404: { description: 'Summary not found' },
          409: { description: 'Invalid status or concurrent update' },
+      },
+   });
+
+   // Education Role Assignment Paths
+   registry.registerPath({
+      method: 'get',
+      path: '/api/internal/education/roles',
+      operationId: 'listEducationRoleAssignments',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: { query: EducationRoleListQuerySchema },
+      responses: {
+         200: {
+            description:
+               'List of Responsi Editor / Publisher roles and user assignments.',
+            content: {
+               'application/json': {
+                  schema: EducationRoleAssignmentListResponse,
+               },
+            },
+         },
+         403: {
+            description:
+               'manage_education, manage_users, or manage_roles permission required',
+         },
+      },
+   });
+
+   registry.registerPath({
+      method: 'post',
+      path: '/api/internal/education/roles/{userId}/grant',
+      operationId: 'grantEducationRole',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: {
+         params: z.object({ userId: z.string() }),
+         body: {
+            content: {
+               'application/json': { schema: EducationRoleMutationBody },
+            },
+         },
+      },
+      responses: {
+         200: {
+            description: 'Education role granted to user.',
+            content: {
+               'application/json': { schema: EducationRoleMutationResponse },
+            },
+         },
+         400: { description: 'Validation error' },
+         403: {
+            description:
+               'manage_education, manage_users, or manage_roles permission required',
+         },
+         404: { description: 'User or role not found' },
+      },
+   });
+
+   registry.registerPath({
+      method: 'delete',
+      path: '/api/internal/education/roles/{userId}/revoke',
+      operationId: 'revokeEducationRole',
+      tags: ['Internal Education'],
+      security: [{ sessionCookie: [] }],
+      request: {
+         params: z.object({ userId: z.string() }),
+         body: {
+            content: {
+               'application/json': { schema: EducationRoleMutationBody },
+            },
+         },
+      },
+      responses: {
+         200: {
+            description: 'Education role revoked from user.',
+            content: {
+               'application/json': { schema: EducationRoleMutationResponse },
+            },
+         },
+         400: { description: 'Validation error' },
+         403: {
+            description:
+               'manage_education, manage_users, or manage_roles permission required',
+         },
+         404: { description: 'User or role not found' },
       },
    });
 };
