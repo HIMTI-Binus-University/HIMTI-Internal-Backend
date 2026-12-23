@@ -136,7 +136,7 @@ export const publicEducationService = {
       const summaries = [];
       const events = [];
       const videos = [];
-      const [rows, hero] = await repo.catalog();
+      const [rows, hero, regions] = await repo.catalog();
       const announcement = publicAnnouncementSchema.safeParse(hero);
       for (const row of rows) {
          const course = publicCourseSchema.safeParse({
@@ -171,6 +171,7 @@ export const publicEducationService = {
                startsAt: event.startsAt.toISOString(),
                endsAt: event.endsAt.toISOString(),
                location: event.location,
+               regionId: event.regionId,
                description: event.description,
                meetingUrl: safeUrl(event.meetingUrl),
                registrationUrl: safeUrl(event.registrationUrl),
@@ -183,7 +184,14 @@ export const publicEducationService = {
             if (result.success) events.push(result.data);
          }
       }
-      return { courses, summaries, events, videos, announcement: announcement.data ?? null };
+      return {
+         courses,
+         summaries,
+         events,
+         regions,
+         videos,
+         announcement: announcement.data ?? null,
+      };
    },
 
    async summary(id: string) {

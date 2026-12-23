@@ -9723,6 +9723,7 @@ export interface components {
             lecturer?: string | null;
             location: string;
             meetingUrl: string;
+            regionId?: string | null;
             registrationUrl: string;
             /** Format: date-time */
             startsAt: string;
@@ -11114,6 +11115,7 @@ export interface components {
                 meetingUrl?: string;
                 quota?: number;
                 recordingUrl?: string;
+                regionId: string | null;
                 /** Format: uri */
                 registrationUrl?: string;
                 /** Format: date-time */
@@ -11121,6 +11123,10 @@ export interface components {
                 title: string;
                 /** @enum {string} */
                 type: "Study Club" | "Responsi";
+            }[];
+            regions: {
+                id: string;
+                name: string;
             }[];
             summaries: {
                 academicPeriod: string;
@@ -11272,6 +11278,7 @@ export interface components {
                 lecturer: string | null;
                 location: string;
                 meetingUrl: string;
+                regionId: string | null;
                 registrationUrl: string;
                 /** Format: date-time */
                 startsAt: string;
@@ -11302,6 +11309,7 @@ export interface components {
                 lecturer: string | null;
                 location: string;
                 meetingUrl: string;
+                regionId: string | null;
                 registrationUrl: string;
                 /** Format: date-time */
                 startsAt: string;
@@ -11373,6 +11381,7 @@ export interface components {
             lecturer?: string | null;
             location?: string;
             meetingUrl?: string;
+            regionId?: string | null;
             registrationUrl?: string;
             /** Format: date-time */
             startsAt?: string;
@@ -13608,7 +13617,7 @@ export interface operations {
                     "application/json": components["schemas"]["StudyClubListResponse"];
                 };
             };
-            /** @description Invalid input, schedule, course or links. */
+            /** @description Invalid input, schedule, course, region or links. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -13660,7 +13669,7 @@ export interface operations {
                     "application/json": components["schemas"]["StudyClubResponse"];
                 };
             };
-            /** @description Invalid input, schedule, course or links. */
+            /** @description Invalid input, schedule, course, region or links. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -13710,7 +13719,7 @@ export interface operations {
                     "application/json": components["schemas"]["StudyClubResponse"];
                 };
             };
-            /** @description Invalid input, schedule, course or links. */
+            /** @description Invalid input, schedule, course, region or links. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -13764,7 +13773,7 @@ export interface operations {
                     "application/json": components["schemas"]["StudyClubResponse"];
                 };
             };
-            /** @description Invalid input, schedule, course or links. */
+            /** @description Invalid input, schedule, course, region or links. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -18245,6 +18254,7 @@ export interface operations {
                             id: string;
                             lecturer?: string | null;
                             location: string;
+                            regionId: string | null;
                             registrationUrl: string;
                             /** Format: date-time */
                             startsAt: string;

@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { PublicStudyClubQuerySchema } from './studyClubSchema.js';
 import type { StudyClubSession } from '@prisma/client';
 import { educationRepository } from '@/features/education/educationRepository.js';
+import { userRepository } from '@/features/users/userRepository.js';
 import { AppError } from '@/utils/appError.js';
 import { studyClubRepository as repo } from './studyClubRepository.js';
 import { CreateStudyClubSchema } from './studyClubSchema.js';
@@ -24,6 +25,7 @@ class StudyClubService {
          startsAt: row.startsAt.toISOString(),
          endsAt: row.endsAt.toISOString(),
          location: row.location,
+         regionId: row.regionId,
          meetingUrl: row.meetingUrl,
          registrationUrl: row.registrationUrl,
          capacity: row.capacity,
@@ -39,6 +41,11 @@ class StudyClubService {
       if (!course) throw new AppError('Course group not found', 404);
       if (course.status !== 'ACTIVE')
          throw new AppError('Select an active course group', 400);
+   }
+
+   private async assertActiveRegion(id: string | null | undefined) {
+      if (id && !(await userRepository.findActiveRegion(id)))
+         throw new AppError('Select an active region', 400);
    }
 
    async list(query: StudyClubListQuery) {
@@ -61,7 +68,10 @@ class StudyClubService {
    }
 
    async create(payload: CreateStudyClub, actorId: string) {
-      await this.assertActiveCourse(payload.courseId);
+      await Promise.all([
+         this.assertActiveCourse(payload.courseId),
+         this.assertActiveRegion(payload.regionId),
+      ]);
       return this.format(await repo.create(payload, actorId));
    }
 
@@ -76,6 +86,7 @@ class StudyClubService {
          startsAt: current.startsAt,
          endsAt: current.endsAt,
          location: current.location,
+         regionId: current.regionId,
          meetingUrl: current.meetingUrl,
          registrationUrl: current.registrationUrl,
          capacity: current.capacity,
@@ -84,6 +95,8 @@ class StudyClubService {
       });
       if (data.courseId !== current.courseId)
          await this.assertActiveCourse(data.courseId);
+      if (data.regionId !== current.regionId)
+         await this.assertActiveRegion(data.regionId);
       return this.format(await repo.update(id, data, actorId));
    }
 

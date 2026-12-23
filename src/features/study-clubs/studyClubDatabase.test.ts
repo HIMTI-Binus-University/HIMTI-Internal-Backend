@@ -102,6 +102,9 @@ test(
          },
       );
       assert.ok(course, 'Seed an active course group before running this test');
+      const region = await prisma.region.findFirstOrThrow({
+         where: { status: 'ACTIVE' },
+      });
       let id: string | undefined;
       try {
          const payload = CreateStudyClubSchema.parse({
@@ -112,6 +115,7 @@ test(
             startsAt: '2099-11-04T03:00:00Z',
             endsAt: '2099-11-04T05:00:00Z',
             location: 'Test room',
+            regionId: region.id,
             meetingUrl: '',
             registrationUrl: '',
             capacity: 20,
@@ -119,6 +123,7 @@ test(
          const created = await service.create(payload, 'local-test');
          id = created.id;
          assert.equal(created.isDemo, false);
+         assert.equal(created.regionId, region.id);
          assert.equal((await service.get(id)).title, payload.title);
          const listed = await service.list(
             StudyClubListQuerySchema.parse({
@@ -129,6 +134,11 @@ test(
          );
          assert.equal(listed.pagination.total, 1);
          assert.equal(listed.data[0]?.id, id);
+         assert.equal(listed.data[0]?.regionId, region.id);
+         await assert.rejects(
+            service.update(id, { regionId: 'missing-region' }, 'local-test'),
+            /active region/,
+         );
          await assert.rejects(
             service.update(
                id,
@@ -148,6 +158,9 @@ test(
             'local-test',
          );
          assert.equal(updated.capacity, null);
+         assert.equal(updated.regionId, region.id);
+         await service.update(id, { regionId: null }, 'local-test');
+         assert.equal((await service.get(id)).regionId, null);
          assert.equal(updated.startsAt, created.startsAt);
          assert.equal(
             (await prisma.studyClubSession.findUniqueOrThrow({ where: { id } }))

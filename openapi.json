@@ -447,6 +447,12 @@
                   "maxLength": 2048,
                   "type": "string"
                },
+               "regionId": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "nullable": true,
+                  "type": "string"
+               },
                "registrationUrl": {
                   "maxLength": 2048,
                   "type": "string"
@@ -6222,6 +6228,10 @@
                         "recordingUrl": {
                            "type": "string"
                         },
+                        "regionId": {
+                           "nullable": true,
+                           "type": "string"
+                        },
                         "registrationUrl": {
                            "format": "uri",
                            "type": "string"
@@ -6251,7 +6261,26 @@
                         "startsAt",
                         "endsAt",
                         "location",
+                        "regionId",
                         "description"
+                     ],
+                     "type": "object"
+                  },
+                  "type": "array"
+               },
+               "regions": {
+                  "items": {
+                     "properties": {
+                        "id": {
+                           "type": "string"
+                        },
+                        "name": {
+                           "type": "string"
+                        }
+                     },
+                     "required": [
+                        "id",
+                        "name"
                      ],
                      "type": "object"
                   },
@@ -6357,6 +6386,7 @@
                }
             },
             "required": [
+               "regions",
                "videos",
                "announcement",
                "courses",
@@ -6878,6 +6908,10 @@
                            "maxLength": 2048,
                            "type": "string"
                         },
+                        "regionId": {
+                           "nullable": true,
+                           "type": "string"
+                        },
                         "registrationUrl": {
                            "maxLength": 2048,
                            "type": "string"
@@ -6911,6 +6945,7 @@
                         "startsAt",
                         "endsAt",
                         "location",
+                        "regionId",
                         "meetingUrl",
                         "registrationUrl",
                         "capacity",
@@ -7005,6 +7040,10 @@
                         "maxLength": 2048,
                         "type": "string"
                      },
+                     "regionId": {
+                        "nullable": true,
+                        "type": "string"
+                     },
                      "registrationUrl": {
                         "maxLength": 2048,
                         "type": "string"
@@ -7038,6 +7077,7 @@
                      "startsAt",
                      "endsAt",
                      "location",
+                     "regionId",
                      "meetingUrl",
                      "registrationUrl",
                      "capacity",
@@ -7329,6 +7369,12 @@
                },
                "meetingUrl": {
                   "maxLength": 2048,
+                  "type": "string"
+               },
+               "regionId": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "nullable": true,
                   "type": "string"
                },
                "registrationUrl": {
@@ -13281,7 +13327,7 @@
                   "description": "Filtered, paginated sessions."
                },
                "400": {
-                  "description": "Invalid input, schedule, course or links."
+                  "description": "Invalid input, schedule, course, region or links."
                },
                "401": {
                   "description": "Authentication required."
@@ -13327,7 +13373,7 @@
                   "description": "Session created."
                },
                "400": {
-                  "description": "Invalid input, schedule, course or links."
+                  "description": "Invalid input, schedule, course, region or links."
                },
                "401": {
                   "description": "Authentication required."
@@ -13376,7 +13422,7 @@
                   "description": "Session details."
                },
                "400": {
-                  "description": "Invalid input, schedule, course or links."
+                  "description": "Invalid input, schedule, course, region or links."
                },
                "401": {
                   "description": "Authentication required."
@@ -13433,7 +13479,7 @@
                   "description": "Session updated."
                },
                "400": {
-                  "description": "Invalid input, schedule, course or links."
+                  "description": "Invalid input, schedule, course, region or links."
                },
                "401": {
                   "description": "Authentication required."
@@ -30320,6 +30366,10 @@
                                           "maxLength": 255,
                                           "type": "string"
                                        },
+                                       "regionId": {
+                                          "nullable": true,
+                                          "type": "string"
+                                       },
                                        "registrationUrl": {
                                           "maxLength": 2048,
                                           "type": "string"
@@ -30374,6 +30424,7 @@
                                        "registrationUrl",
                                        "capacity",
                                        "id",
+                                       "regionId",
                                        "course",
                                        "videos"
                                     ],

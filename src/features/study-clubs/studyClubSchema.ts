@@ -24,6 +24,7 @@ const sessionFields = z
       startsAt: z.iso.datetime({ offset: true }),
       endsAt: z.iso.datetime({ offset: true }),
       location: z.string().trim().max(255),
+      regionId: z.string().trim().min(1).max(100).nullish(),
       meetingUrl: optionalLink,
       registrationUrl: optionalLink,
       capacity: z.number().int().min(1).max(2_147_483_647).nullable(),
@@ -62,6 +63,7 @@ export const StudyClubListQuerySchema = z.object({
 });
 
 export const StudyClubSessionSchema = sessionFields.extend({
+   regionId: z.string().nullable(),
    lecturer: z.string().nullable(),
    id: z.string(),
    course: z.string(),
@@ -114,6 +116,7 @@ export const PublicStudyClubSessionSchema = sessionFields
    })
    .extend({
       id: z.string(),
+      regionId: z.string().nullable(),
       course: z.object({ id: z.string(), name: z.string() }),
       videos: z.array(
          z.object({

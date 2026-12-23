@@ -50,6 +50,7 @@ export const publicEducationRepository = {
                         startsAt: true,
                         endsAt: true,
                         location: true,
+                        regionId: true,
                         meetingUrl: true,
                         registrationUrl: true,
                         capacity: true,
@@ -66,6 +67,11 @@ export const publicEducationRepository = {
             prisma.educationAnnouncement.findUnique({
                where: { id: 'hero', active: true },
                select: { text: true, link: true },
+            }),
+            prisma.region.findMany({
+               where: { status: 'ACTIVE' },
+               orderBy: { name: 'asc' },
+               select: { id: true, name: true },
             }),
          ],
          { isolationLevel: 'RepeatableRead' },

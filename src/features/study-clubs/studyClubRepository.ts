@@ -79,6 +79,7 @@ class StudyClubRepository {
                startsAt: true,
                endsAt: true,
                location: true,
+               regionId: true,
                registrationUrl: true,
                capacity: true,
                course: courseInclude.course,

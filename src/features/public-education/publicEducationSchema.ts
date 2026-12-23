@@ -34,6 +34,7 @@ export const publicEventSchema = z
       startsAt: z.iso.datetime(),
       endsAt: z.iso.datetime(),
       location: z.string(),
+      regionId: z.string().nullable(),
       description: z.string(),
       meetingUrl: sessionLink,
       registrationUrl: sessionLink,
@@ -54,6 +55,7 @@ export const publicVideoSchema = z.object({
 export const publicAnnouncementSchema = AnnouncementSchema.omit({ active: true });
 
 export const publicCatalogSchema = z.object({
+   regions: z.array(z.object({ id: z.string(), name: z.string() })),
    videos: z.array(publicVideoSchema),
    announcement: publicAnnouncementSchema.nullable(),
    courses: z.array(publicCourseSchema),

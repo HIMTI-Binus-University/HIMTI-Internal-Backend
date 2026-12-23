@@ -28,6 +28,7 @@ test('Study Club validates schedules, links, capacity and server-controlled fiel
       { title: '   ' },
       { type: 'Other' },
       { courseId: '' },
+      { regionId: '  ' },
       { startsAt: '2099-11-04T10:00' },
       { endsAt: session.startsAt },
       { endsAt: '2020-01-01T10:00:00Z' },
@@ -154,6 +155,7 @@ test('public sessions validate date ranges and exclude private and audit fields'
    );
    const publicSession = {
       ...session,
+      regionId: null,
       id: 'session-1',
       course: { id: 'course-1', name: 'Calculus' },
       videos: [],

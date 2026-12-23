@@ -134,6 +134,10 @@ test(
                content,
             },
          });
+         const region = await prisma.region.findFirstOrThrow({
+            where: { status: 'ACTIVE' },
+            select: { id: true, name: true },
+         });
          const session = {
             title: 'Session',
             courseId: key,
@@ -152,6 +156,8 @@ test(
                   ...session,
                   id: `${key}-partial`,
                   isPublic: true,
+                  location: 'Lab',
+                  regionId: region.id,
                   meetingUrl: '',
                },
                {
@@ -177,7 +183,11 @@ test(
          const response = await fetch(`${base}/catalog`);
          assert.equal(response.status, 200);
          assert.equal(response.headers.get('cache-control'), 'no-store');
-         const { courses, summaries, events } = await response.json();
+         const { courses, summaries, events, regions } = await response.json();
+         assert.deepEqual(
+            regions.find((item: { id: string }) => item.id === region.id),
+            region,
+         );
          assert.deepEqual(
             courses.filter((course: { id: string }) => course.id.startsWith(key)),
             [{ id: key, code: key, name: key, icon: null, description: '' }],
@@ -203,6 +213,7 @@ test(
             startsAt: '2026-11-23T19:00:00.000Z',
             endsAt: '2026-11-23T20:00:00.000Z',
             location: '',
+            regionId: null,
             description: '',
          };
          assert.deepEqual(
@@ -218,6 +229,8 @@ test(
                {
                   ...eventMetadata,
                   id: `${key}-partial`,
+                  location: 'Lab',
+                  regionId: region.id,
                   registrationUrl: session.registrationUrl,
                },
                { ...eventMetadata, id: `${key}-unsafe` },
@@ -267,6 +280,7 @@ test(
 );
 
 test('catalog separates tutor videos from session recordings and handles an absent hero', async (t) => {
+   const regions = [{ id: 'kemanggisan', name: 'Kemanggisan' }];
    const hero = { text: 'Register', link: 'https://himti.or.id' };
    const video = { id: 'v', title: 'SQL', tutor: 'Raka', youtubeVideoId: 'dQw4w9WgXcQ' };
    const row = {
@@ -274,16 +288,19 @@ test('catalog separates tutor videos from session recordings and handles an abse
       summaryPublications: [], videos: [video],
       studyClubSessions: [{
          id: 's', title: 'Joins', type: 'Study Club', lecturer: 'Ayu', location: 'Lab',
+         regionId: 'kemanggisan',
          description: '', startsAt: new Date(0), endsAt: new Date(1000), videos: [video],
       }],
    };
-   const mock = t.mock.method(publicEducationRepository, 'catalog', async () => [[row], hero]);
+   const mock = t.mock.method(publicEducationRepository, 'catalog', async () => [[row], hero, regions]);
    const data = await publicEducationService.catalog();
+   assert.deepEqual(data.regions, regions);
+   assert.equal(data.events[0]?.regionId, 'kemanggisan');
    assert.deepEqual(data.announcement, hero);
    assert.equal(data.courses[0]?.icon, 'Database');
    assert.equal(data.events[0]?.lecturer, 'Ayu');
    assert.deepEqual(data.videos, [{ ...video, courseId: 'db', youtubeUrl: data.events[0]?.recordingUrl }]);
-   mock.mock.mockImplementation(async () => [[], null]);
+   mock.mock.mockImplementation(async () => [[], null, []]);
    assert.equal((await publicEducationService.catalog()).announcement, null);
 });
 
@@ -294,6 +311,7 @@ test('catalog and summary detail preserve the academic period without a course t
    t.mock.method(publicEducationRepository, 'catalog', async () => [
       [{ ...course, summaryPublications: [summary], videos: [], studyClubSessions: [] }],
       null,
+      [],
    ]);
    t.mock.method(publicEducationRepository, 'summary', async () => ({
       ...summary, course, content: 'Queries',

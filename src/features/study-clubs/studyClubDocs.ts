@@ -52,7 +52,7 @@ export const registerStudyClubDocs = (registry: OpenAPIRegistry) => {
       security: [{ sessionCookie: [] }],
    };
    const errors = {
-      400: { description: 'Invalid input, schedule, course or links.' },
+      400: { description: 'Invalid input, schedule, course, region or links.' },
       401: { description: 'Authentication required.' },
       403: { description: 'manage_education permission required.' },
       404: { description: 'Session or course group not found.' },
