@@ -37,6 +37,27 @@ describe('link workspace schemas', () => {
       );
    });
 
+   it('accepts only HTTP and HTTPS workspace links', () => {
+      for (const [originalUrl, expected] of [
+         ['http://himti.or.id', true],
+         ['https://himti.or.id/path?q=1', true],
+         ['javascript:alert(1)', false],
+         ['data:text/html,hello', false],
+      ] as const) {
+         assert.equal(
+            CreateWorkspaceLinkSchema.safeParse({
+               originalUrl,
+               shortCode: 'himti2026',
+            }).success,
+            expected,
+         );
+         assert.equal(
+            UpdateWorkspaceLinkSchema.safeParse({ originalUrl }).success,
+            expected,
+         );
+      }
+   });
+
    it('validates workspace link URLs and short codes', () => {
       assert.equal(
          CreateWorkspaceLinkSchema.safeParse({
