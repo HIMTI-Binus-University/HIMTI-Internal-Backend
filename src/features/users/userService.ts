@@ -23,6 +23,15 @@ type CurrentUser = NonNullable<
    Awaited<ReturnType<typeof userRepository.findCurrentById>>
 >;
 
+// Spreadsheet apps read a cell starting with one of these characters as a
+// formula, so a leading apostrophe keeps it as text. Cells can also start after
+// a line break, or after ";" where that is the regional list separator.
+const toSpreadsheetText = (value: string) =>
+   value.replace(
+      /(?<=^|[;\t\r\n])(?="*[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20])/g,
+      "'",
+   );
+
 class UserService {
    async getUsers(
       params: GetUserSchema,
@@ -213,7 +222,7 @@ class UserService {
          'createdAt',
       ] as const;
       const csv = (value: unknown) =>
-         `"${String(value ?? '').replaceAll('"', '""')}"`;
+         `"${toSpreadsheetText(String(value ?? '')).replaceAll('"', '""')}"`;
       return [
          fields.join(','),
          ...data.map((record) =>

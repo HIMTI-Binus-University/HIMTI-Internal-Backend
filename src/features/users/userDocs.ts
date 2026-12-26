@@ -266,7 +266,7 @@ export const registerUserDocs = (registry: OpenAPIRegistry) => {
       tags: [tag],
       summary: 'Export users as CSV',
       description:
-         'Exports all users matching the same filters and status authorization as the user list. Pagination parameters are ignored.',
+         'Exports all users matching the same filters and status authorization as the user list. Pagination parameters are ignored. Values starting with a formula character are prefixed with an apostrophe.',
       security: [protectedEndpoint],
       request: { query: GetUserSchema },
       responses: {

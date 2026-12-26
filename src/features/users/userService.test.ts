@@ -38,7 +38,10 @@ const savedProfileData = async (
       outlookEmail: 'member@binus.ac.id',
       outlookEmailVerified: true,
    });
-   stub('findActiveUniversity', { name: 'BINUS University', shortName: 'BINUS' });
+   stub('findActiveUniversity', {
+      name: 'BINUS University',
+      shortName: 'BINUS',
+   });
    stub('findActiveStudyProgram', { id: 'program-id' });
    stub('findActiveRegion', { id: 'region-id' });
    const update = stub('updateProfile', { count: 1 });
@@ -65,4 +68,52 @@ test('BINUS edits save the submitted student ID', async () => {
       assert.equal(data.nim, '2700000000');
       mock.restoreAll();
    }
+});
+
+const exportCsv = async (records: Record<string, unknown>[]) => {
+   mock.method(
+      userRepository,
+      'findAll',
+      async () => ({ data: records, total: records.length }) as never,
+   );
+   return await userService.exportUsers(
+      { page: 1, limit: 10, sort: 'createdAt:desc' },
+      {} as never,
+   );
+};
+
+test('export keeps its columns and leaves ordinary values unchanged', async () => {
+   const csv = await exportCsv([
+      { id: 'u1', name: 'Ann "A" O-Neil', phoneNumber: '08123', nim: null },
+   ]);
+   assert.equal(
+      csv,
+      [
+         'id,name,email,emailVerified,outlookEmail,outlookEmailVerified,phoneNumber,memberType,institutionType,regionId,nim,universityName,studyProgramName,graduateBatch,department,affiliation,status,registrationCompletedAt,createdAt',
+         '"u1","Ann ""A"" O-Neil","","","","","08123","","","","","","","","","","","",""',
+      ].join('\n'),
+   );
+});
+
+test('export writes values starting with a formula character as text', async () => {
+   for (const [value, cell] of [
+      ['=1+1', `"'=1+1"`],
+      ['+1+1', `"'+1+1"`],
+      ['-1+1', `"'-1+1"`],
+      ['@SUM(1)', `"'@SUM(1)"`],
+      ['\t=1+1', `"'\t'=1+1"`],
+      ['\r=1+1', `"'\r'=1+1"`],
+      // Where the list separator is ";", this starts a new cell.
+      ['A;=1+1;', `"A;'=1+1;"`],
+      ['A;"=1+1&"', `"A;'""=1+1&"""`],
+      ['A\n=1+1', `"A\n'=1+1"`],
+   ] as const) {
+      const csv = await exportCsv([{ id: 'u1', name: value }]);
+      assert.ok(csv.includes(`"u1",${cell},""`), JSON.stringify(csv));
+   }
+});
+
+test('export keeps phone numbers starting with + readable', async () => {
+   const csv = await exportCsv([{ phoneNumber: '+628123456789' }]);
+   assert.match(csv, /"'\+628123456789"/);
 });
