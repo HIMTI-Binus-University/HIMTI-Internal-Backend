@@ -6,8 +6,9 @@ import { trustedOrigins } from '@/config/origins.js';
 import { auth } from '@/utils/auth.js';
 import { educationService } from './educationService.js';
 import express from 'express';
-import type { Router } from 'express';
+import type { RequestHandler, Router } from 'express';
 import { requireAuth } from '@/middleware/authMiddleware.js';
+import { largeJson } from '@/middleware/jsonBodyMiddleware.js';
 import {
    requireAnyPermission,
    requirePermission,
@@ -41,6 +42,7 @@ import {
    updateResponsi,
 } from './educationController.js';
 import { summaryPermissions } from './educationTypes.js';
+import { AppError } from '@/utils/appError.js';
 
 const router: Router = express.Router();
 
@@ -52,6 +54,18 @@ const requireResponsiAccess = requireAnyPermission(summaryPermissions.any);
 const requireEducationRoleManager = requireAnyPermission(
    summaryPermissions.roleManagers,
 );
+
+// Same cap as live editing, so a saved summary can always be edited there.
+const limitSummarySize: RequestHandler = (req, _res, next) => {
+   const content: unknown = req.body?.content;
+   if (
+      typeof content === 'string' &&
+      Buffer.byteLength(content) > 256 * 1024
+   ) {
+      throw new AppError('Summary exceeds the 256 KB size limit', 400);
+   }
+   next();
+};
 
 router
    .route('/internal/education/announcement')
@@ -91,12 +105,12 @@ router.get(
 router
    .route('/internal/education/responsi')
    .get(requireResponsiAccess, listResponsies)
-   .post(requireResponsiAccess, createResponsi);
+   .post(requireResponsiAccess, largeJson, limitSummarySize, createResponsi);
 
 router
    .route('/internal/education/responsi/:responsiId')
    .get(requireResponsiAccess, getResponsi)
-   .patch(requireResponsiAccess, updateResponsi)
+   .patch(requireResponsiAccess, largeJson, limitSummarySize, updateResponsi)
    .delete(requireResponsiAccess, deleteResponsi);
 
 router
