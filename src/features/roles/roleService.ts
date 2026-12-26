@@ -15,6 +15,15 @@ import type {
    UpdateRoleRequest,
 } from './roleTypes.js';
 
+const ADMIN_ROLE_NAME = 'Admin';
+
+const adminRoleError = () =>
+   new AppError(
+      'The Admin role cannot be deactivated, renamed or deleted',
+      409,
+      'ADMIN_ROLE_PROTECTED',
+   );
+
 class RoleService {
    async getRoles(
       params: GetRoleQuery,
@@ -67,6 +76,15 @@ class RoleService {
       id: string,
       user: typeof auth.$Infer.Session.user,
    ): Promise<Role> {
+      const role = await roleRepository.findById(id);
+      if (!role) throw new AppError('Role not found', 404);
+      if (
+         role.roleName === ADMIN_ROLE_NAME &&
+         (payload.status === 'INACTIVE' ||
+            (payload.roleName ?? ADMIN_ROLE_NAME) !== ADMIN_ROLE_NAME)
+      )
+         throw adminRoleError();
+
       const data: Prisma.RoleUpdateInput = {
          roleName: payload.roleName,
          status: payload.status,
@@ -88,6 +106,7 @@ class RoleService {
       if (!role) {
          throw new AppError('Role not found', 404);
       }
+      if (role.roleName === ADMIN_ROLE_NAME) throw adminRoleError();
 
       const updateData: Prisma.RoleUpdateInput = {
          roleName: buildDeletedUniqueValue(role.roleName, role.id, 255),

@@ -272,6 +272,14 @@ export const registerRoleDocs = (registry: OpenAPIRegistry) => {
                },
             },
          },
+         409: {
+            description: 'Role name already exists, or the Admin role would be deactivated or renamed.',
+            content: {
+               'application/json': {
+                  schema: errorResponseSchema,
+               },
+            },
+         },
       },
    });
 
@@ -299,6 +307,14 @@ export const registerRoleDocs = (registry: OpenAPIRegistry) => {
          403: { description: 'Missing manage_roles permission.' },
          404: {
             description: 'Role not found.',
+            content: {
+               'application/json': {
+                  schema: errorResponseSchema,
+               },
+            },
+         },
+         409: {
+            description: 'The Admin role cannot be deleted.',
             content: {
                'application/json': {
                   schema: errorResponseSchema,
