@@ -371,7 +371,8 @@ class EducationService {
          pic: data.pic,
          content: data.content ?? '',
          status,
-         ...(actor.permissions.has(summaryPermissions.edit) && {
+         ...((actor.permissions.has(summaryPermissions.edit) ||
+            actor.permissions.has(summaryPermissions.responsiEdit)) && {
             editorId: actor.id,
          }),
       });
