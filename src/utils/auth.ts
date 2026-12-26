@@ -89,10 +89,6 @@ export const auth = betterAuth({
 
    user: {
       additionalFields: {
-         role: {
-            type: 'string',
-            required: false,
-         },
          status: {
             type: 'string',
             required: false,
