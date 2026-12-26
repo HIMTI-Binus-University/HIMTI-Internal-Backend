@@ -126,7 +126,10 @@ export const CreateAttendeeSchema  = z.object({
 });
  
 export const BulkImportAttendeesSchema = z.object({
-  attendees: z.array(CreateAttendeeSchema).min(1, 'At least one attendee is required')
+  attendees: z
+    .array(CreateAttendeeSchema)
+    .min(1, 'At least one attendee is required')
+    .max(BULK_IMPORT_MAX_ROWS)
 });
  
 export const AttendeeParamsSchema = z.object({

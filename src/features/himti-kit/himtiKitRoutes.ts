@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '@/config/prisma.js';
 import { requireAuth } from '@/middleware/authMiddleware.js';
 import { requirePermission } from '@/middleware/permissionMiddleware.js';
+import { largeJson } from '@/middleware/jsonBodyMiddleware.js';
 import { validateRequest } from './himtiKitValidateRequest.js';
 import {
   requireKitAccess,
@@ -124,6 +125,7 @@ router.post(
 
 router.post(
   '/resources/bulk-import',
+  largeJson,
   validateRequest({ body: BulkImportResourcesSchema }),
   resourceController.bulkImportResources
 );
@@ -152,6 +154,7 @@ router.post(
 
 router.post(
   '/software/bulk-import',
+  largeJson,
   validateRequest({ body: BulkImportSoftwareSchema }),
   softwareController.bulkImportSoftware
 );
@@ -186,6 +189,7 @@ router.post(
 
 router.post(
   '/attendees/bulk-import',
+  largeJson,
   validateRequest({ body: BulkImportAttendeesSchema }),
   attendeeController.bulkImportAttendees
 );

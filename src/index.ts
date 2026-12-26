@@ -6,6 +6,7 @@ import docsRoutes from '@/docs/docsRoutes.js';
 import routes from '@/routes/routes.js';
 import { attachEducationCollaboration } from '@/features/education/educationRoutes.js';
 import { globalErrorHandler } from './middleware/errorMiddleware.js';
+import { defaultJson } from './middleware/jsonBodyMiddleware.js';
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './utils/auth.js';
 import path from 'path';
@@ -23,7 +24,7 @@ const shouldEnableApiDocs = process.env.ENABLE_API_DOCS === 'true';
 
 app.set('trust proxy', 1);
 app.use(limiter);
-app.use(express.json());
+app.use(defaultJson);
 app.use(apiCors);
 app.use(express.static(path.join(__dirname, '../public')));
 app.get('/api/auth/error', (_req, res) => {
