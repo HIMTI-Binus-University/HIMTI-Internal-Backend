@@ -84,6 +84,31 @@ export const globalErrorHandler = (
          );
    }
 
+   // Express body parser errors carry a type; undecodable paths are URIErrors.
+   if (err?.type === 'entity.parse.failed') {
+      return res
+         .status(400)
+         .json(
+            failure('fail', 'INVALID_JSON', 'Request body is not valid JSON'),
+         );
+   }
+   if (err?.type === 'entity.too.large') {
+      return res
+         .status(413)
+         .json(
+            failure('fail', 'PAYLOAD_TOO_LARGE', 'Request body is too large'),
+         );
+   }
+   if (
+      (err instanceof URIError || typeof err?.type === 'string') &&
+      err.status >= 400 &&
+      err.status < 500
+   ) {
+      return res
+         .status(err.status)
+         .json(failure('fail', 'INVALID_REQUEST', 'Request could not be read'));
+   }
+
    console.error('ERROR 💥:', err);
 
    const message =
