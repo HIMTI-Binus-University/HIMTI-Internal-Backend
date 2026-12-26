@@ -7612,6 +7612,30 @@ export interface paths {
                         };
                     };
                 };
+                /** @description Role name already exists, or the Admin role would be deactivated or renamed. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            code: string;
+                            details?: unknown;
+                            errors?: unknown;
+                            message: string;
+                            msg: string;
+                            /** @enum {string} */
+                            status: "fail" | "error";
+                            success?: boolean;
+                        } | {
+                            errors?: unknown;
+                            message?: string;
+                            msg?: string;
+                            status?: string;
+                            success?: boolean;
+                        };
+                    };
+                };
             };
         };
         trace?: never;
@@ -7891,6 +7915,30 @@ export interface paths {
                 };
                 /** @description Role not found. */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            code: string;
+                            details?: unknown;
+                            errors?: unknown;
+                            message: string;
+                            msg: string;
+                            /** @enum {string} */
+                            status: "fail" | "error";
+                            success?: boolean;
+                        } | {
+                            errors?: unknown;
+                            message?: string;
+                            msg?: string;
+                            status?: string;
+                            success?: boolean;
+                        };
+                    };
+                };
+                /** @description The Admin role cannot be deleted. */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -9021,7 +9069,7 @@ export interface paths {
         head?: never;
         /**
          * Update self-service personal information
-         * @description Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university, study program, and region options, NIM, and the existing verified Outlook email. NON_BINUS requires free-text university and study program names. Opposite-path fields are cleared; member type, membership records, verification flags, and registration completion are not client-settable.
+         * @description Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university, study program, and region options, NIM, and the existing verified Outlook email. NON_BINUS requires free-text university and study program names. Opposite-path fields are cleared; a saved NIM is kept when the user stays NON_BINUS; member type, membership records, verification flags, and registration completion are not client-settable.
          */
         patch: {
             parameters: {
@@ -9477,7 +9525,7 @@ export interface paths {
         };
         /**
          * Export users as CSV
-         * @description Exports all users matching the same filters and status authorization as the user list. Pagination parameters are ignored.
+         * @description Exports all users matching the same filters and status authorization as the user list. Pagination parameters are ignored. Values starting with a formula character are prefixed with an apostrophe.
          */
         get: {
             parameters: {
