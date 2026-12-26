@@ -4,6 +4,7 @@ import {
    CastVoteSchema,
    CreateCandidateSchema,
    CreateElectionSchema,
+   UpdateCandidateSchema,
    UpdateElectionSchema,
    UpdateDebateScheduleSchema,
    UpdateVotingEndSchema,
@@ -40,6 +41,23 @@ describe('election request schemas', () => {
          }).success,
          false,
       );
+   });
+
+   it('accepts only HTTP and HTTPS candidate links', () => {
+      for (const field of ['photoUrl', 'videoUrl']) {
+         for (const [url, expected] of [
+            ['https://example.org/file', true],
+            ['http://example.org/file', true],
+            [null, true],
+            ['javascript:alert(1)', false],
+            ['data:text/html,hello', false],
+         ] as const)
+            assert.equal(
+               UpdateCandidateSchema.safeParse({ [field]: url }).success,
+               expected,
+               `${field}: ${url}`,
+            );
+      }
    });
 
    it('uses ballot number as the only candidate ordering field', () => {

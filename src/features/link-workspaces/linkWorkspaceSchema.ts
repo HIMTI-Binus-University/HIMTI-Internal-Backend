@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { httpUrlSchema } from '@/utils/httpUrlSchema.js';
 
 const shortCodeSchema = z
    .string()
@@ -69,7 +70,7 @@ export const ChangeLinkWorkspaceMemberRoleSchema = z
 
 export const CreateWorkspaceLinkSchema = z
    .object({
-      originalUrl: z.string().url({ message: 'Invalid URL format' }),
+      originalUrl: httpUrlSchema,
       shortCode: shortCodeSchema,
       expiresAt: futureExpirationSchema,
    })
@@ -83,7 +84,7 @@ export const AttachWorkspaceLinkSchema = z
 
 export const UpdateWorkspaceLinkSchema = z
    .object({
-      originalUrl: z.string().url({ message: 'Invalid URL format' }).optional(),
+      originalUrl: httpUrlSchema.optional(),
       shortCode: shortCodeSchema.optional(),
       expiresAt: futureExpirationSchema,
    })

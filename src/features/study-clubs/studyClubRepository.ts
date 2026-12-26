@@ -48,7 +48,8 @@ class StudyClubRepository {
       const where: Prisma.StudyClubSessionWhereInput = {
          isDemo: false,
          isPublic: true,
-         course: { status: 'ACTIVE' },
+         // Same course rule as the public catalog.
+         course: { status: 'ACTIVE', code: { not: null } },
          courseId: query.courseId,
          startsAt: {
             gte: query.from ? new Date(query.from) : undefined,

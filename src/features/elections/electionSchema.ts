@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { httpUrlSchema } from '@/utils/httpUrlSchema.js';
 
 const dateTimeSchema = z.string().datetime({ offset: true });
-const nullableUrlSchema = z.string().url().nullable().optional();
+const nullableUrlSchema = httpUrlSchema.nullable().optional();
 
 export const ElectionIdSchema = z.object({ electionId: z.string().min(1) });
 export const CandidateIdSchema = z.object({ candidateId: z.string().min(1) });

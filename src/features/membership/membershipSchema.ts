@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { isHttpUrl, normalizeHttpUrl } from '@/utils/httpUrl.js';
+import { normalizeHttpUrl } from '@/utils/httpUrl.js';
+import { httpUrlSchema } from '@/utils/httpUrlSchema.js';
 
 export const MembershipPositionSchema = z.enum(['OFFICER', 'STAFF', 'MEMBER']);
 
@@ -21,11 +22,7 @@ export const MembershipResourceSchema = z.object({
    periodId: z.string(),
    title: z.string(),
    description: z.string(),
-   url: z
-      .string()
-      .url()
-      .refine(isHttpUrl, 'Only HTTP and HTTPS URLs are allowed')
-      .nullable(),
+   url: httpUrlSchema.nullable(),
    position: z.number().int().nonnegative(),
    region: regionSummarySchema,
 });

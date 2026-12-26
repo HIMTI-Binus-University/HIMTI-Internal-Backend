@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { httpUrlSchema } from '@/utils/httpUrlSchema.js';
 
 export const CreateUrlSchema = z.object({
-   originalUrl: z.string().url({ message: 'Invalid URL format' }),
+   originalUrl: httpUrlSchema,
    shortCode: z
       .string()
       .min(3, { message: 'Short code must be at least 3 characters' })
@@ -23,7 +24,7 @@ export const CreateUrlSchema = z.object({
 });
 
 export const UpdateUrlSchema = z.object({
-   originalUrl: z.string().url({ message: 'Invalid URL format' }).optional(),
+   originalUrl: httpUrlSchema.optional(),
    shortCode: z
       .string()
       .min(3, { message: 'Short code must be at least 3 characters' })

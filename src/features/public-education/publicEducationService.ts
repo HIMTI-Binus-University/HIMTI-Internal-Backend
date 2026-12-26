@@ -24,7 +24,7 @@ const extensions = [
 const markdownManager = new MarkdownManager({ extensions });
 const documentSchema = getSchema(extensions);
 
-const safeUrl = (value: unknown) => {
+export const safeUrl = (value: unknown) => {
    if (
       typeof value !== 'string' ||
       value.length > 2048 ||
