@@ -1,15 +1,40 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/config/prisma.js';
 import type { EventGroupList } from './eventGroupTypes.js';
+const publicSelect = {
+   id: true,
+   name: true,
+   publicDescription: true,
+   coverImageUrl: true,
+   primaryColor: true,
+   secondaryColor: true,
+   status: true,
+   events: {
+      where: { status: 'PUBLISHED', deletedAt: null },
+      select: {
+         id: true,
+         eventGroupId: true,
+         name: true,
+         publicDescription: true,
+         startsAt: true,
+         endsAt: true,
+         locationName: true,
+         locationAddress: true,
+         locationUrl: true,
+         coverImageUrl: true,
+         primaryColor: true,
+         secondaryColor: true,
+         status: true,
+      },
+   },
+} satisfies Prisma.EventGroupSelect;
 const whereFor = (q: EventGroupList): Prisma.EventGroupWhereInput =>
    q.search ? { name: { contains: q.search, mode: 'insensitive' } } : {};
 class EventGroupRepository {
    listPublic(q: EventGroupList) {
       return prisma.eventGroup.findMany({
          where: { ...whereFor(q), status: 'PUBLISHED' },
-         include: {
-            events: { where: { status: 'PUBLISHED', deletedAt: null } },
-         },
+         select: publicSelect,
          skip: (q.page - 1) * q.limit,
          take: q.limit,
       });
@@ -17,9 +42,7 @@ class EventGroupRepository {
    getPublic(id: string) {
       return prisma.eventGroup.findFirst({
          where: { id, status: 'PUBLISHED' },
-         include: {
-            events: { where: { status: 'PUBLISHED', deletedAt: null } },
-         },
+         select: publicSelect,
       });
    }
    listInternal(q: EventGroupList, userId: string, admin: boolean) {
