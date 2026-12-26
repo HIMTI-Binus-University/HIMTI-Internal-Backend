@@ -556,6 +556,7 @@ model Account {
   scope                String?   @db.Text
   password             String?   @db.Text
   accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
   createdAt            DateTime  @default(now()) @db.Timestamp(0)
   updatedAt            DateTime? @updatedAt
 
