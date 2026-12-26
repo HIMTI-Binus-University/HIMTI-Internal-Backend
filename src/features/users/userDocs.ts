@@ -266,7 +266,7 @@ export const registerUserDocs = (registry: OpenAPIRegistry) => {
       tags: [tag],
       summary: 'Export users as CSV',
       description:
-         'Exports all users matching the same filters and status authorization as the user list. Pagination parameters are ignored.',
+         'Exports all users matching the same filters and status authorization as the user list. Pagination parameters are ignored. Values starting with a formula character are prefixed with an apostrophe.',
       security: [protectedEndpoint],
       request: { query: GetUserSchema },
       responses: {
@@ -414,7 +414,7 @@ export const registerUserDocs = (registry: OpenAPIRegistry) => {
       tags: [tag],
       summary: 'Update self-service personal information',
       description:
-         'Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university, study program, and region options, NIM, and the existing verified Outlook email. NON_BINUS requires free-text university and study program names. Opposite-path fields are cleared; member type, membership records, verification flags, and registration completion are not client-settable.',
+         'Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university, study program, and region options, NIM, and the existing verified Outlook email. NON_BINUS requires free-text university and study program names. Opposite-path fields are cleared; a saved NIM is kept when the user stays NON_BINUS; member type, membership records, verification flags, and registration completion are not client-settable.',
       security: [protectedEndpoint],
       request: {
          body: {
