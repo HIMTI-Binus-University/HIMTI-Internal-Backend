@@ -39,9 +39,10 @@ router.get('/health', (_req: Request, res: Response) => {
 router.use('/url', urlRoutes);
 router.use('/link-workspaces', linkWorkspaceRoutes);
 router.use('/membership', membershipRoutes);
+// Must come before /public, which answers 404 for every path it does not know.
+router.use(publicStudyClubRoutes);
 router.use('/public', publicEducationRoutes);
 router.use('/internal/education/study-clubs', studyClubRoutes);
-router.use(publicStudyClubRoutes);
 router.use('/', educationRoutes);
 router.use('/elections', electionRouter);
 router.use('/internal/elections', internalElectionRouter);

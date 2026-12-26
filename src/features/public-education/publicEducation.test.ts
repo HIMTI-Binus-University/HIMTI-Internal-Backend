@@ -3,7 +3,6 @@ import test from 'node:test';
 import express from 'express';
 import { apiCors } from '@/config/cors.js';
 import { prisma } from '@/config/prisma.js';
-import router from './publicEducationRoutes.js';
 import { publicEducationRepository } from './publicEducationRepository.js';
 import { publicDocument, publicEducationService } from './publicEducationService.js';
 
@@ -82,9 +81,11 @@ test(
       skip: process.env.RUN_PUBLIC_EDUCATION_DB_TESTS !== 'true',
    },
    async () => {
+      process.env.RESEND_API_KEY ??= 'test';
+      const { default: routes } = await import('@/routes/routes.js');
       const key = `public-test-${crypto.randomUUID().slice(0, 12)}`;
       const app = express();
-      app.use('/api/public', router);
+      app.use('/api', routes);
       const server = app.listen(0, '127.0.0.1');
       await new Promise<void>((resolve) => server.once('listening', resolve));
       const address = server.address();
@@ -169,6 +170,12 @@ test(
                },
                { ...session, id: `${key}-private` },
                { ...session, id: `${key}-demo`, isPublic: true, isDemo: true },
+               {
+                  ...session,
+                  id: `${key}-hidden`,
+                  courseId: `${key}-hidden`,
+                  isPublic: true,
+               },
             ],
          });
          await prisma.educationVideo.create({
@@ -236,6 +243,21 @@ test(
                { ...eventMetadata, id: `${key}-unsafe` },
             ],
          );
+         const sessionIds = async (courseId: string) => {
+            const result = await fetch(
+               `${base}/education/sessions?courseId=${courseId}`,
+            );
+            assert.equal(result.status, 200);
+            return (await result.json()).data.map(
+               (row: { id: string }) => row.id,
+            );
+         };
+         assert.deepEqual(await sessionIds(key), [
+            key,
+            `${key}-partial`,
+            `${key}-unsafe`,
+         ]);
+         assert.deepEqual(await sessionIds(`${key}-hidden`), []);
          const detail = await fetch(`${base}/summaries/${key}`);
          assert.equal(detail.status, 200);
          assert.deepEqual(await detail.json(), {
@@ -270,7 +292,9 @@ test(
       } finally {
          server.close();
          await prisma.educationVideo.deleteMany({ where: { sessionId: key } });
-         await prisma.studyClubSession.deleteMany({ where: { courseId: key } });
+         await prisma.studyClubSession.deleteMany({
+            where: { courseId: { in: [key, `${key}-hidden`] } },
+         });
          await prisma.course.deleteMany({
             where: { id: { in: [key, `${key}-hidden`] } },
          });

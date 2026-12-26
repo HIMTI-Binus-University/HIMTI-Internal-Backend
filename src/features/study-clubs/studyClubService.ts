@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { PublicStudyClubQuerySchema } from './studyClubSchema.js';
 import type { StudyClubSession } from '@prisma/client';
 import { educationRepository } from '@/features/education/educationRepository.js';
+import { safeUrl } from '@/features/public-education/publicEducationService.js';
 import { userRepository } from '@/features/users/userRepository.js';
 import { AppError } from '@/utils/appError.js';
 import { studyClubRepository as repo } from './studyClubRepository.js';
@@ -101,10 +102,13 @@ class StudyClubService {
    }
 
    async listPublic(query: z.infer<typeof PublicStudyClubQuerySchema>) {
-      const [data, total] = await repo.listPublic(query, new Date());
+      const [rows, total] = await repo.listPublic(query, new Date());
       const { page, limit } = query;
       return {
-         data,
+         data: rows.map((row) => ({
+            ...row,
+            registrationUrl: safeUrl(row.registrationUrl) ?? '',
+         })),
          pagination: {
             page,
             limit,
