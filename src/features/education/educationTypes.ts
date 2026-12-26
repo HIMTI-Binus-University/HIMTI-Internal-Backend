@@ -42,6 +42,14 @@ export const summaryPermissions = {
    roleManagers: ['manage_education', 'manage_users', 'manage_roles'] as const,
 } as const;
 
+// Any one of these allows editing an assigned summary, so the editor picker
+// lists these people. create_education_summary only allows creating.
+export const responsiEditPermissions = [
+   summaryPermissions.manage,
+   summaryPermissions.responsiEdit,
+   summaryPermissions.edit,
+] as const;
+
 export const EDUCATION_ROLE_NAMES = [
    'Responsi Editor',
    'Responsi Publisher',
@@ -63,9 +71,7 @@ export function resolveResponsiCapabilities(
       permissions instanceof Set ? permissions : new Set(permissions);
    const canManageEducation = permSet.has(summaryPermissions.manage);
    const canEditDraft =
-      canManageEducation ||
-      permSet.has(summaryPermissions.responsiEdit) ||
-      permSet.has(summaryPermissions.edit) ||
+      responsiEditPermissions.some((name) => permSet.has(name)) ||
       permSet.has(summaryPermissions.create);
    const canPublish =
       canManageEducation ||
