@@ -1,11 +1,12 @@
 import type { Prisma, ResponsiStatus } from '@prisma/client';
 import { AppError } from '@/utils/appError.js';
 import { prisma } from '@/config/prisma.js';
-import type {
-   Announcement,
-   CourseGroupList,
-   CreateCourseGroup,
-   UpdateCourseGroup,
+import {
+   responsiEditPermissions,
+   type Announcement,
+   type CourseGroupList,
+   type CreateCourseGroup,
+   type UpdateCourseGroup,
 } from './educationTypes.js';
 
 const eligibleEditor = {
@@ -17,9 +18,7 @@ const eligibleEditor = {
             roleHasPermissions: {
                some: {
                   permission: {
-                     name: {
-                        in: ['edit_education_summary', 'manage_education'],
-                     },
+                     name: { in: [...responsiEditPermissions] },
                      status: 'ACTIVE',
                   },
                },
