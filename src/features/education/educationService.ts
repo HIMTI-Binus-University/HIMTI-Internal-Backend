@@ -450,10 +450,20 @@ class EducationService {
          (data.pic !== undefined && data.pic !== existing.pic) ||
          (data.content !== undefined && data.content !== existing.content);
 
+      // Publishers can return a reviewed summary without being assigned to it.
+      const isPublisherReturningToDraft =
+         existing.status === 'UNDER_REVIEW' &&
+         data.status === 'DRAFT' &&
+         Object.entries(data).every(
+            ([key, value]) => key === 'status' || value === undefined,
+         ) &&
+         resolveResponsiCapabilities(actor.permissions).canPublish;
+
       if (
          restore ||
          changed ||
-         (data.status !== undefined &&
+         (!isPublisherReturningToDraft &&
+            data.status !== undefined &&
             data.status !== existing.status &&
             data.status !== 'PUBLISHED' &&
             data.status !== 'ARCHIVED')

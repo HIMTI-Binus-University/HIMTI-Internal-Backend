@@ -9,6 +9,7 @@ const person = (id: string, ...permissions: string[]) => ({
    permissions: new Set(permissions),
 });
 const editor = person('editor-1', summaryPermissions.responsiEdit);
+const publisher = person('publisher-1', summaryPermissions.responsiPublish);
 const course = { id: 'course-1', name: 'Calculus', code: null };
 const payload = {
    title: 'Made-up summary',
@@ -65,3 +66,51 @@ test('a Responsi Editor is assigned to the summary they create and can keep edit
    );
 });
 
+test('a Responsi Publisher can send a summary in review back to draft with a status-only request', async (t) => {
+   const { update } = mockSummary(t, 'UNDER_REVIEW');
+   await service.updateResponsi('summary-1', { status: 'DRAFT' }, publisher);
+   const saved = update.mock.calls[0].arguments[1];
+   assert.equal(saved?.status, 'DRAFT');
+   assert.equal(saved?.approvedById, null);
+
+   for (const extra of [{ content: 'Rewritten' }, { title: payload.title }]) {
+      for (const actor of [
+         publisher,
+         // Also an editor, but not assigned to this summary.
+         person(
+            'both-1',
+            summaryPermissions.responsiPublish,
+            summaryPermissions.responsiEdit,
+         ),
+      ]) {
+         await assert.rejects(
+            service.updateResponsi(
+               'summary-1',
+               { status: 'DRAFT', ...extra },
+               actor,
+            ),
+            { statusCode: 403 },
+         );
+      }
+   }
+   await assert.rejects(
+      service.updateResponsi('summary-1', { status: 'DRAFT' }, editor),
+      /not assigned/,
+   );
+   assert.equal(update.mock.callCount(), 1);
+});
+
+for (const [from, to] of [
+   ['DRAFT', 'UNDER_REVIEW'],
+   ['PUBLISHED', 'DRAFT'],
+   ['ARCHIVED', 'DRAFT'],
+] as const) {
+   test(`a Responsi Publisher still cannot move ${from} to ${to}`, async (t) => {
+      const { update } = mockSummary(t, from);
+      await assert.rejects(
+         service.updateResponsi('summary-1', { status: to }, publisher),
+         { statusCode: 403 },
+      );
+      assert.equal(update.mock.callCount(), 0);
+   });
+}
