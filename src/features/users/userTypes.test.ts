@@ -19,6 +19,7 @@ test('profile repair clears fields from the opposite institution path', () => {
          nim: '2600000000',
       },
       'user-id',
+      'NON_BINUS',
    );
    const nonBinus = buildProfileUpdateData(
       {
@@ -28,6 +29,7 @@ test('profile repair clears fields from the opposite institution path', () => {
          studyProgramName: 'Program',
       },
       'user-id',
+      'BINUS',
    );
 
    assert.equal(binus.universityName, null);

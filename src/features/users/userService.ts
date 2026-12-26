@@ -332,7 +332,7 @@ class UserService {
 
       const result = await userRepository.updateProfile(
          id,
-         buildProfileUpdateData(payload, id),
+         buildProfileUpdateData(payload, id, currentUser.institutionType),
          payload.institutionType === 'BINUS',
       );
       if (!result.count) {
