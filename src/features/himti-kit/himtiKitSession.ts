@@ -8,14 +8,12 @@ export const KIT_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 export interface KitSessionPayload {
    nim: string;
-   name: string;
    /** Expiry as unix seconds. */
    exp: number;
 }
 
 export interface KitSessionIdentity {
    nim: string;
-   name: string;
 }
 
 function getSigningKey(): string {
@@ -42,7 +40,6 @@ export function createKitSessionToken(
 ): string {
    const payload: KitSessionPayload = {
       nim: identity.nim,
-      name: identity.name,
       exp: Math.floor(now.getTime() / 1000) + KIT_SESSION_TTL_SECONDS,
    };
    const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -69,13 +66,13 @@ export function verifyKitSessionToken(
       ) as Partial<KitSessionPayload>;
       if (
          typeof payload.nim !== 'string' ||
-         typeof payload.name !== 'string' ||
          typeof payload.exp !== 'number' ||
          payload.exp <= Math.floor(now.getTime() / 1000)
       ) {
          return null;
       }
-      return { nim: payload.nim, name: payload.name, exp: payload.exp };
+      // Earlier cookies carry extra fields; return only the ones in use.
+      return { nim: payload.nim, exp: payload.exp };
    } catch {
       return null;
    }
@@ -172,7 +169,7 @@ export const kitSessionStatus = (req: Request, res: Response) => {
    if (!session) return rejectUnauthenticated(res);
    return res.status(200).json({
       success: true,
-      data: { nim: session.nim, name: session.name, expiresAt: session.exp * 1000 },
+      data: { nim: session.nim, expiresAt: session.exp * 1000 },
    });
 };
 
