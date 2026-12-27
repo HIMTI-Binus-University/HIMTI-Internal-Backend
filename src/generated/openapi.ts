@@ -9069,7 +9069,7 @@ export interface paths {
         head?: never;
         /**
          * Update self-service personal information
-         * @description Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university, study program, and region options, NIM, and the existing verified Outlook email. NON_BINUS requires free-text university and study program names. Opposite-path fields are cleared; a saved NIM is kept when the user stays NON_BINUS; member type, membership records, verification flags, and registration completion are not client-settable.
+         * @description Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university and region options and the existing verified Outlook email. NON_BINUS requires a free-text university name. The optional memberType selects the remaining fields: STUDENT, or no memberType, requires an active study program option and NIM for BINUS, or a free-text study program name for NON_BINUS; LECTURER requires department; OTHER requires affiliation. A memberType that differs from the saved one, or a field that does not belong to the member type, returns 400. Opposite-path fields are cleared; a saved NIM is kept when a student stays NON_BINUS. Member type, membership records, verification flags, and registration completion are not client-settable.
          */
         patch: {
             parameters: {
@@ -11395,10 +11395,12 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "INACTIVE";
         };
-        UpdateProfileRequest: {
+        UpdateProfileRequest: ({
             /** @enum {string} */
             institutionType: "BINUS";
             lineId: string;
+            /** @enum {string} */
+            memberType?: "STUDENT";
             name: string;
             nim: string;
             phoneNumber: string;
@@ -11409,11 +11411,55 @@ export interface components {
             /** @enum {string} */
             institutionType: "NON_BINUS";
             lineId: string;
+            /** @enum {string} */
+            memberType?: "STUDENT";
             name: string;
             phoneNumber: string;
             studyProgramName: string;
             universityName: string;
-        };
+        }) | ({
+            department: string;
+            /** @enum {string} */
+            institutionType: "BINUS";
+            lineId: string;
+            /** @enum {string} */
+            memberType: "LECTURER";
+            name: string;
+            phoneNumber: string;
+            regionId: string;
+            universityId: string;
+        } | {
+            department: string;
+            /** @enum {string} */
+            institutionType: "NON_BINUS";
+            lineId: string;
+            /** @enum {string} */
+            memberType: "LECTURER";
+            name: string;
+            phoneNumber: string;
+            universityName: string;
+        }) | ({
+            affiliation: string;
+            /** @enum {string} */
+            institutionType: "BINUS";
+            lineId: string;
+            /** @enum {string} */
+            memberType: "OTHER";
+            name: string;
+            phoneNumber: string;
+            regionId: string;
+            universityId: string;
+        } | {
+            affiliation: string;
+            /** @enum {string} */
+            institutionType: "NON_BINUS";
+            lineId: string;
+            /** @enum {string} */
+            memberType: "OTHER";
+            name: string;
+            phoneNumber: string;
+            universityName: string;
+        });
         UpdateRoleRequest: {
             roleName?: string;
             /** @enum {string} */

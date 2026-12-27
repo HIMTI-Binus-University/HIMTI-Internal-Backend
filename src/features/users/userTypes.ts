@@ -20,25 +20,44 @@ export const buildProfileUpdateData = (
    currentInstitutionType: InstitutionType | null,
 ): Prisma.UserUncheckedUpdateManyInput => {
    const isBinus = payload.institutionType === 'BINUS';
+   const shared = {
+      name: payload.name,
+      phoneNumber: payload.phoneNumber,
+      lineId: payload.lineId || null,
+      institutionType: payload.institutionType,
+      universityId: isBinus ? payload.universityId : null,
+      regionId: isBinus ? payload.regionId : null,
+      universityName: isBinus ? null : payload.universityName,
+      outlookEmail: isBinus ? undefined : null,
+      outlookEmailVerified: isBinus ? undefined : false,
+      updatedBy: userId,
+   };
+
+   if (payload.memberType === 'LECTURER' || payload.memberType === 'OTHER') {
+      return {
+         ...shared,
+         department:
+            payload.memberType === 'LECTURER' ? payload.department : null,
+         affiliation:
+            payload.memberType === 'OTHER' ? payload.affiliation : null,
+         studyProgramId: null,
+         studyProgramName: null,
+         nim: null,
+         graduateBatch: null,
+      };
+   }
 
    // The non-BINUS form has no student ID field, so keep a saved one unless it
    // belonged to another institution path.
    const keptNim = currentInstitutionType === 'NON_BINUS' ? undefined : null;
 
    return {
-      name: payload.name,
-      phoneNumber: payload.phoneNumber,
-      lineId: payload.lineId || null,
-      institutionType: payload.institutionType,
-      universityId: isBinus ? payload.universityId : null,
-      studyProgramId: isBinus ? payload.studyProgramId : null,
-      regionId: isBinus ? payload.regionId : null,
-      nim: isBinus ? payload.nim : keptNim,
-      universityName: isBinus ? null : payload.universityName,
-      studyProgramName: isBinus ? null : payload.studyProgramName,
+      ...shared,
+      studyProgramId:
+         payload.institutionType === 'BINUS' ? payload.studyProgramId : null,
+      studyProgramName:
+         payload.institutionType === 'BINUS' ? null : payload.studyProgramName,
+      nim: payload.institutionType === 'BINUS' ? payload.nim : keptNim,
       graduateBatch: isBinus ? undefined : null,
-      outlookEmail: isBinus ? undefined : null,
-      outlookEmailVerified: isBinus ? undefined : false,
-      updatedBy: userId,
    };
 };
