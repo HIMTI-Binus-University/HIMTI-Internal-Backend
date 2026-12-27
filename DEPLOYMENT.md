@@ -1,12 +1,15 @@
 # Deployment
 
+This file is about the test and live servers. To run the backend on your own computer,
+follow the [README](./README.md).
+
 This project deploys through the VPS Docker workflow:
 
 - `.github/workflows/deploy-vps.yml`: Docker image deployment to a VPS through
   GHCR and `docker compose`.
 
-The old cPanel/shared-hosting workflow is intentionally not documented here
-because it is no longer used.
+The old cPanel workflow, `.github/workflows/deploy-pipeline.yml`, is no longer used.
+It is still in the repository but runs only when started by hand. Do not start it.
 
 ## Runtime
 
@@ -19,7 +22,11 @@ because it is no longer used.
 
 ## Required Environment
 
-The application needs the variables documented in `.env.example`.
+The variables are listed in `.env.example` and explained in the
+[README](./README.md#environment-variables). The example holds local values. On a
+server, set `NODE_ENV=production`, use new secrets, set `TICKET_CREDENTIAL_KEY_V1`
+and `BUNDLE_CODE_HMAC_SECRET`, use a real `RESEND_API_KEY`, and leave
+`ENABLE_DEV_AUTO_LOGIN` off.
 
 Production and development values should stay in GitHub Actions secrets or
 server-side environment files. Do not commit real `.env` values, database URLs,
@@ -53,10 +60,16 @@ The workflow does the following:
 4. SSHes into the VPS.
 5. Writes the target environment file from GitHub Secrets.
 6. Runs `docker compose pull`.
-7. Runs `npx prisma migrate deploy` in a one-off service container.
-8. Runs `docker compose up -d` for the target service.
-9. Restarts Caddy.
-10.   Prunes unused Docker images.
+7. Marks one old migration as applied (`prisma migrate resolve`). On a database that
+   already has it, this step fails harmlessly and is ignored.
+8. Runs `npx prisma migrate deploy` in a one-off service container.
+9. Runs `npm run seed:permissions`, which adds missing permissions and roles and
+   gives Admin all permissions.
+10. Runs `docker compose up -d` for the target service.
+11. Restarts Caddy.
+12. Prunes unused Docker images.
+
+It does not run the tests.
 
 The image tags are environment-specific:
 
@@ -75,8 +88,8 @@ The Dockerfile:
 4. Copies source files.
 5. Builds TypeScript with `npm run build`.
 6. Prunes dev dependencies.
-7. Copies `dist/`, `node_modules/`, `package*.json`, and `prisma/` into the
-   runtime image.
+7. Copies `dist/`, `node_modules/`, `package*.json`, `prisma/`,
+   `prisma.config.ts`, and `public/auth-error.html` into the runtime image.
 
 Important: the Dockerfile generates Prisma Client during image build, but it
 does not apply database migrations.
@@ -97,6 +110,7 @@ service:
 ```bash
 docker compose --profile "<profile>" pull "<service>"
 docker compose --profile "<profile>" run --rm "<service>" npx prisma migrate deploy
+docker compose --profile "<profile>" run --rm "<service>" npm run seed:permissions
 docker compose --profile "<profile>" up -d "<service>"
 ```
 
@@ -109,8 +123,8 @@ npx prisma generate
 That means Prisma Client is generated for the image at build time, while database
 migrations are applied at deployment time by the VPS workflow.
 
-The workflow does not run `npx prisma db seed` automatically. Developers should
-run seeds manually only when needed.
+The workflow does not run the full seed, `npx prisma db seed`. Run it by hand only
+when needed.
 
 ### What This Means
 
@@ -184,10 +198,11 @@ The deployment order is:
 ```bash
 docker compose --profile "<profile>" pull "<service>"
 docker compose --profile "<profile>" run --rm "<service>" npx prisma migrate deploy
+docker compose --profile "<profile>" run --rm "<service>" npm run seed:permissions
 docker compose --profile "<profile>" up -d "<service>"
 ```
 
-The exact command should match the `docker compose.yml` used on the VPS. The
+The exact command should match the `compose.yml` used on the VPS. The
 workflow references services named `internal-backend-dev` and
 `internal-backend-prod`, so the VPS compose file may be different from the local
 `docker-compose.yml` in this repository.
@@ -196,9 +211,10 @@ For production:
 
 1. Pull the new image.
 2. Run `npx prisma migrate deploy` against the production database.
-3. Start or restart the application container.
-4. Do not run seeds automatically. Run `npx prisma db seed` manually only when
-   explicitly needed.
+3. Run `npm run seed:permissions`.
+4. Start or restart the application container.
+5. Do not run the full seed automatically. Run `npx prisma db seed` manually only
+   when explicitly needed.
 
 ## Deployment Verification
 
@@ -222,14 +238,8 @@ through the compose service so it uses the same environment variables as the app
 
 ## Notes
 
-- `npm test` runs the backend unit and schema tests. Current project validation is:
-
-   ```bash
-   npm run build
-   npx eslint src --ext .ts
-   npx prettier . --check
-   ```
+- The checks to run before merging are in the [README](./README.md#commands).
 
 - The VPS workflow runs committed migrations automatically with
   `npx prisma migrate deploy`.
-- The VPS workflow does not run seeds automatically.
+- The VPS workflow runs only the permission seed automatically.
