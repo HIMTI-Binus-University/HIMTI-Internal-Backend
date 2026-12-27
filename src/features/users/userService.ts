@@ -303,10 +303,23 @@ class UserService {
       const currentUser = await userRepository.findCurrentById(id);
       if (!currentUser) throw new AppError('User not found', 404);
 
+      if (
+         (currentUser.memberType ?? 'STUDENT') !==
+         ('memberType' in payload ? payload.memberType : 'STUDENT')
+      ) {
+         throw new AppError(
+            'Member type cannot be changed through profile update',
+            400,
+         );
+      }
+
       if (payload.institutionType === 'BINUS') {
+         const isStudent = !('memberType' in payload);
          const [university, studyProgram, region] = await Promise.all([
             userRepository.findActiveUniversity(payload.universityId),
-            userRepository.findActiveStudyProgram(payload.studyProgramId),
+            isStudent && 'studyProgramId' in payload
+               ? userRepository.findActiveStudyProgram(payload.studyProgramId)
+               : Promise.resolve(null),
             userRepository.findActiveRegion(payload.regionId),
          ]);
          if (
@@ -316,7 +329,7 @@ class UserService {
          ) {
             throw new AppError('Active BINUS university is required', 400);
          }
-         if (!studyProgram) {
+         if (isStudent && !studyProgram) {
             throw new AppError('Active study program is required', 400);
          }
          if (!region) {

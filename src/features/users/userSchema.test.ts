@@ -189,9 +189,56 @@ describe('UpdateProfileSchema', () => {
       });
 
       assert.equal(binus.institutionType, 'BINUS');
-      if (nonBinus.institutionType === 'NON_BINUS') {
+      if ('studyProgramName' in nonBinus) {
          assert.equal(nonBinus.universityName, 'Example University');
          assert.equal(nonBinus.studyProgramName, 'Computer Science');
+      }
+   });
+
+   test('accepts lecturer and other updates without study program or NIM', () => {
+      for (const institution of [
+         { institutionType: 'BINUS', universityId: 'u', regionId: 'r' },
+         { institutionType: 'NON_BINUS', universityName: 'University' },
+      ]) {
+         assert.equal(
+            UpdateProfileSchema.safeParse({
+               ...common,
+               ...institution,
+               memberType: 'LECTURER',
+               department: 'Computer Science',
+            }).success,
+            true,
+         );
+         assert.equal(
+            UpdateProfileSchema.safeParse({
+               ...common,
+               ...institution,
+               memberType: 'OTHER',
+               affiliation: 'Volunteer',
+            }).success,
+            true,
+         );
+      }
+   });
+
+   test('requires the field for the member type and rejects student-only fields', () => {
+      const base = {
+         ...common,
+         institutionType: 'NON_BINUS',
+         universityName: 'U',
+      };
+      for (const payload of [
+         { ...base, memberType: 'LECTURER' },
+         { ...base, memberType: 'OTHER', department: 'Computer Science' },
+         { ...base, memberType: 'LECTURER', department: 'D', nim: '1' },
+         {
+            ...base,
+            memberType: 'OTHER',
+            affiliation: 'A',
+            studyProgramName: 'P',
+         },
+      ]) {
+         assert.equal(UpdateProfileSchema.safeParse(payload).success, false);
       }
    });
 

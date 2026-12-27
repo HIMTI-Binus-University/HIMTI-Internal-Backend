@@ -19,21 +19,38 @@ export const buildProfileUpdateData = (
    userId: string,
 ): Prisma.UserUncheckedUpdateManyInput => {
    const isBinus = payload.institutionType === 'BINUS';
-
-   return {
+   const common = {
       name: payload.name,
       phoneNumber: payload.phoneNumber,
       lineId: payload.lineId || null,
       institutionType: payload.institutionType,
       universityId: isBinus ? payload.universityId : null,
-      studyProgramId: isBinus ? payload.studyProgramId : null,
       regionId: isBinus ? payload.regionId : null,
-      nim: isBinus ? payload.nim : null,
       universityName: isBinus ? null : payload.universityName,
-      studyProgramName: isBinus ? null : payload.studyProgramName,
       graduateBatch: isBinus ? undefined : null,
       outlookEmail: isBinus ? undefined : null,
       outlookEmailVerified: isBinus ? undefined : false,
       updatedBy: userId,
+   };
+
+   if ('memberType' in payload) {
+      return {
+         ...common,
+         studyProgramId: null,
+         studyProgramName: null,
+         nim: null,
+         graduateBatch: null,
+         department:
+            payload.memberType === 'LECTURER' ? payload.department : null,
+         affiliation:
+            payload.memberType === 'OTHER' ? payload.affiliation : null,
+      };
+   }
+
+   return {
+      ...common,
+      studyProgramId: isBinus ? payload.studyProgramId : null,
+      studyProgramName: isBinus ? null : payload.studyProgramName,
+      nim: isBinus ? payload.nim : null,
    };
 };

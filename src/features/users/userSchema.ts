@@ -150,23 +150,60 @@ const updateProfileContactShape = {
    lineId: z.string().trim().max(50),
 };
 
-export const UpdateProfileSchema = z.discriminatedUnion('institutionType', [
+const binusShape = {
+   ...updateProfileContactShape,
+   institutionType: z.literal('BINUS'),
+   universityId: requiredText(255),
+   regionId: requiredText(255),
+};
+const nonBinusShape = {
+   ...updateProfileContactShape,
+   institutionType: z.literal('NON_BINUS'),
+   universityName: requiredText(255),
+};
+const lecturerType = z.literal('LECTURER');
+const otherType = z.literal('OTHER');
+
+export const UpdateProfileSchema = z.union([
    z
       .object({
-         ...updateProfileContactShape,
-         institutionType: z.literal('BINUS'),
-         universityId: requiredText(255),
+         ...binusShape,
          studyProgramId: requiredText(255),
-         regionId: requiredText(255),
          nim: BinusNimSchema,
       })
       .strict(),
    z
       .object({
-         ...updateProfileContactShape,
-         institutionType: z.literal('NON_BINUS'),
-         universityName: requiredText(255),
+         ...nonBinusShape,
          studyProgramName: requiredText(255),
+      })
+      .strict(),
+   z
+      .object({
+         ...binusShape,
+         memberType: lecturerType,
+         department: requiredText(255),
+      })
+      .strict(),
+   z
+      .object({
+         ...nonBinusShape,
+         memberType: lecturerType,
+         department: requiredText(255),
+      })
+      .strict(),
+   z
+      .object({
+         ...binusShape,
+         memberType: otherType,
+         affiliation: requiredText(255),
+      })
+      .strict(),
+   z
+      .object({
+         ...nonBinusShape,
+         memberType: otherType,
+         affiliation: requiredText(255),
       })
       .strict(),
 ]);
