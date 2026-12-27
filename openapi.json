@@ -7217,103 +7217,343 @@
          "UpdateProfileRequest": {
             "oneOf": [
                {
-                  "additionalProperties": false,
-                  "properties": {
-                     "institutionType": {
-                        "enum": [
-                           "BINUS"
+                  "oneOf": [
+                     {
+                        "additionalProperties": false,
+                        "properties": {
+                           "institutionType": {
+                              "enum": [
+                                 "BINUS"
+                              ],
+                              "type": "string"
+                           },
+                           "lineId": {
+                              "maxLength": 50,
+                              "type": "string"
+                           },
+                           "memberType": {
+                              "enum": [
+                                 "STUDENT"
+                              ],
+                              "type": "string"
+                           },
+                           "name": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "nim": {
+                              "pattern": "^[1-9][0-9]{9}$",
+                              "type": "string"
+                           },
+                           "phoneNumber": {
+                              "maxLength": 20,
+                              "pattern": "^(?=.*[1-9])[0-9]+$",
+                              "type": "string"
+                           },
+                           "regionId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "studyProgramId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "universityId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "name",
+                           "phoneNumber",
+                           "lineId",
+                           "institutionType",
+                           "universityId",
+                           "regionId",
+                           "studyProgramId",
+                           "nim"
                         ],
-                        "type": "string"
+                        "type": "object"
                      },
-                     "lineId": {
-                        "maxLength": 50,
-                        "type": "string"
-                     },
-                     "name": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
-                     },
-                     "nim": {
-                        "pattern": "^[1-9][0-9]{9}$",
-                        "type": "string"
-                     },
-                     "phoneNumber": {
-                        "maxLength": 20,
-                        "pattern": "^(?=.*[1-9])[0-9]+$",
-                        "type": "string"
-                     },
-                     "regionId": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
-                     },
-                     "studyProgramId": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
-                     },
-                     "universityId": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
+                     {
+                        "additionalProperties": false,
+                        "properties": {
+                           "institutionType": {
+                              "enum": [
+                                 "NON_BINUS"
+                              ],
+                              "type": "string"
+                           },
+                           "lineId": {
+                              "maxLength": 50,
+                              "type": "string"
+                           },
+                           "memberType": {
+                              "enum": [
+                                 "STUDENT"
+                              ],
+                              "type": "string"
+                           },
+                           "name": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "phoneNumber": {
+                              "maxLength": 20,
+                              "pattern": "^(?=.*[1-9])[0-9]+$",
+                              "type": "string"
+                           },
+                           "studyProgramName": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "universityName": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "name",
+                           "phoneNumber",
+                           "lineId",
+                           "institutionType",
+                           "universityName",
+                           "studyProgramName"
+                        ],
+                        "type": "object"
                      }
-                  },
-                  "required": [
-                     "name",
-                     "phoneNumber",
-                     "lineId",
-                     "institutionType",
-                     "universityId",
-                     "studyProgramId",
-                     "regionId",
-                     "nim"
-                  ],
-                  "type": "object"
+                  ]
                },
                {
-                  "additionalProperties": false,
-                  "properties": {
-                     "institutionType": {
-                        "enum": [
-                           "NON_BINUS"
+                  "oneOf": [
+                     {
+                        "additionalProperties": false,
+                        "properties": {
+                           "department": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "institutionType": {
+                              "enum": [
+                                 "BINUS"
+                              ],
+                              "type": "string"
+                           },
+                           "lineId": {
+                              "maxLength": 50,
+                              "type": "string"
+                           },
+                           "memberType": {
+                              "enum": [
+                                 "LECTURER"
+                              ],
+                              "type": "string"
+                           },
+                           "name": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "phoneNumber": {
+                              "maxLength": 20,
+                              "pattern": "^(?=.*[1-9])[0-9]+$",
+                              "type": "string"
+                           },
+                           "regionId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "universityId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "name",
+                           "phoneNumber",
+                           "lineId",
+                           "institutionType",
+                           "universityId",
+                           "regionId",
+                           "memberType",
+                           "department"
                         ],
-                        "type": "string"
+                        "type": "object"
                      },
-                     "lineId": {
-                        "maxLength": 50,
-                        "type": "string"
-                     },
-                     "name": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
-                     },
-                     "phoneNumber": {
-                        "maxLength": 20,
-                        "pattern": "^(?=.*[1-9])[0-9]+$",
-                        "type": "string"
-                     },
-                     "studyProgramName": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
-                     },
-                     "universityName": {
-                        "maxLength": 255,
-                        "minLength": 1,
-                        "type": "string"
+                     {
+                        "additionalProperties": false,
+                        "properties": {
+                           "department": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "institutionType": {
+                              "enum": [
+                                 "NON_BINUS"
+                              ],
+                              "type": "string"
+                           },
+                           "lineId": {
+                              "maxLength": 50,
+                              "type": "string"
+                           },
+                           "memberType": {
+                              "enum": [
+                                 "LECTURER"
+                              ],
+                              "type": "string"
+                           },
+                           "name": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "phoneNumber": {
+                              "maxLength": 20,
+                              "pattern": "^(?=.*[1-9])[0-9]+$",
+                              "type": "string"
+                           },
+                           "universityName": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "name",
+                           "phoneNumber",
+                           "lineId",
+                           "institutionType",
+                           "universityName",
+                           "memberType",
+                           "department"
+                        ],
+                        "type": "object"
                      }
-                  },
-                  "required": [
-                     "name",
-                     "phoneNumber",
-                     "lineId",
-                     "institutionType",
-                     "universityName",
-                     "studyProgramName"
-                  ],
-                  "type": "object"
+                  ]
+               },
+               {
+                  "oneOf": [
+                     {
+                        "additionalProperties": false,
+                        "properties": {
+                           "affiliation": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "institutionType": {
+                              "enum": [
+                                 "BINUS"
+                              ],
+                              "type": "string"
+                           },
+                           "lineId": {
+                              "maxLength": 50,
+                              "type": "string"
+                           },
+                           "memberType": {
+                              "enum": [
+                                 "OTHER"
+                              ],
+                              "type": "string"
+                           },
+                           "name": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "phoneNumber": {
+                              "maxLength": 20,
+                              "pattern": "^(?=.*[1-9])[0-9]+$",
+                              "type": "string"
+                           },
+                           "regionId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "universityId": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "name",
+                           "phoneNumber",
+                           "lineId",
+                           "institutionType",
+                           "universityId",
+                           "regionId",
+                           "memberType",
+                           "affiliation"
+                        ],
+                        "type": "object"
+                     },
+                     {
+                        "additionalProperties": false,
+                        "properties": {
+                           "affiliation": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "institutionType": {
+                              "enum": [
+                                 "NON_BINUS"
+                              ],
+                              "type": "string"
+                           },
+                           "lineId": {
+                              "maxLength": 50,
+                              "type": "string"
+                           },
+                           "memberType": {
+                              "enum": [
+                                 "OTHER"
+                              ],
+                              "type": "string"
+                           },
+                           "name": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           },
+                           "phoneNumber": {
+                              "maxLength": 20,
+                              "pattern": "^(?=.*[1-9])[0-9]+$",
+                              "type": "string"
+                           },
+                           "universityName": {
+                              "maxLength": 255,
+                              "minLength": 1,
+                              "type": "string"
+                           }
+                        },
+                        "required": [
+                           "name",
+                           "phoneNumber",
+                           "lineId",
+                           "institutionType",
+                           "universityName",
+                           "memberType",
+                           "affiliation"
+                        ],
+                        "type": "object"
+                     }
+                  ]
                }
             ]
          },
@@ -33163,7 +33403,7 @@
             ]
          },
          "patch": {
-            "description": "Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university, study program, and region options, NIM, and the existing verified Outlook email. NON_BINUS requires free-text university and study program names. Opposite-path fields are cleared; a saved NIM is kept when the user stays NON_BINUS; member type, membership records, verification flags, and registration completion are not client-settable.",
+            "description": "Repairs event-registration personal information even when membership onboarding is incomplete. BINUS requires active controlled university and region options and the existing verified Outlook email. NON_BINUS requires a free-text university name. The optional memberType selects the remaining fields: STUDENT, or no memberType, requires an active study program option and NIM for BINUS, or a free-text study program name for NON_BINUS; LECTURER requires department; OTHER requires affiliation. A memberType that differs from the saved one, or a field that does not belong to the member type, returns 400. Opposite-path fields are cleared; a saved NIM is kept when a student stays NON_BINUS. Member type, membership records, verification flags, and registration completion are not client-settable.",
             "requestBody": {
                "content": {
                   "application/json": {

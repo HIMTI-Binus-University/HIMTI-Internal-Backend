@@ -189,6 +189,7 @@ describe('UpdateProfileSchema', () => {
       });
 
       assert.equal(binus.institutionType, 'BINUS');
+      assert.ok('studyProgramName' in nonBinus);
       if (nonBinus.institutionType === 'NON_BINUS') {
          assert.equal(nonBinus.universityName, 'Example University');
          assert.equal(nonBinus.studyProgramName, 'Computer Science');
@@ -210,7 +211,7 @@ describe('UpdateProfileSchema', () => {
             institutionType: 'NON_BINUS',
             universityName: 'University',
             studyProgramName: 'Program',
-            memberType: 'STUDENT',
+            memberType: 'GUEST',
          },
          {
             ...common,
@@ -232,6 +233,77 @@ describe('UpdateProfileSchema', () => {
          assert.equal(UpdateProfileSchema.safeParse(payload).success, false);
       }
    });
+});
+
+describe('UpdateProfileSchema member types', () => {
+   const institutions = {
+      BINUS: {
+         institutionType: 'BINUS',
+         universityId: 'binus-id',
+         regionId: 'region-id',
+      },
+      NON_BINUS: {
+         institutionType: 'NON_BINUS',
+         universityName: 'University',
+      },
+   };
+   const studentFields = {
+      BINUS: { studyProgramId: 'program-id', nim: '2600000000' },
+      NON_BINUS: { studyProgramName: 'Program' },
+   };
+   const issuePaths = (payload: unknown) => {
+      const result = UpdateProfileSchema.safeParse(payload);
+      assert.equal(result.success, false);
+      return result.error!.issues.flatMap((issue) =>
+         issue.code === 'unrecognized_keys' ? issue.keys : issue.path,
+      );
+   };
+
+   for (const institution of ['BINUS', 'NON_BINUS'] as const) {
+      const base = { ...common, ...institutions[institution] };
+
+      test(`${institution} students may send or omit the member type`, () => {
+         const payload = { ...base, ...studentFields[institution] };
+         assert.deepEqual(UpdateProfileSchema.parse(payload), payload);
+         const typed = { ...payload, memberType: 'STUDENT' };
+         assert.deepEqual(UpdateProfileSchema.parse(typed), typed);
+         for (const field of ['department', 'affiliation']) {
+            assert.deepEqual(issuePaths({ ...payload, [field]: 'x' }), [field]);
+            assert.deepEqual(issuePaths({ ...typed, [field]: 'x' }), [field]);
+         }
+      });
+
+      for (const [memberType, field, otherField] of [
+         ['LECTURER', 'department', 'affiliation'],
+         ['OTHER', 'affiliation', 'department'],
+      ] as const) {
+         test(`${institution} ${memberType} requires only ${field}`, () => {
+            const payload = { ...base, memberType, [field]: 'Computing' };
+            assert.deepEqual(UpdateProfileSchema.parse(payload), payload);
+            assert.deepEqual(issuePaths({ ...base, memberType }), [field]);
+            assert.deepEqual(issuePaths({ ...payload, [field]: '  ' }), [
+               field,
+            ]);
+            for (const key of Object.keys(institutions[institution])) {
+               assert.deepEqual(issuePaths({ ...payload, [key]: undefined }), [
+                  key,
+               ]);
+            }
+            for (const extra of [
+               otherField,
+               'nim',
+               'studyProgramId',
+               'studyProgramName',
+               'graduateBatch',
+            ]) {
+               assert.deepEqual(
+                  issuePaths({ ...payload, [extra]: '2600000000' }),
+                  [extra],
+               );
+            }
+         });
+      }
+   }
 });
 
 describe('admin user schemas', () => {

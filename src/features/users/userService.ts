@@ -311,11 +311,24 @@ class UserService {
    async updateProfile(payload: UpdateProfileRequest, id: string) {
       const currentUser = await userRepository.findCurrentById(id);
       if (!currentUser) throw new AppError('User not found', 404);
+      if (
+         payload.memberType !== undefined &&
+         payload.memberType !== currentUser.memberType
+      ) {
+         throw new AppError(
+            'Member type does not match your saved member type and cannot be changed here',
+            400,
+         );
+      }
 
       if (payload.institutionType === 'BINUS') {
+         const needsStudyProgram =
+            payload.memberType !== 'LECTURER' && payload.memberType !== 'OTHER';
          const [university, studyProgram, region] = await Promise.all([
             userRepository.findActiveUniversity(payload.universityId),
-            userRepository.findActiveStudyProgram(payload.studyProgramId),
+            needsStudyProgram
+               ? userRepository.findActiveStudyProgram(payload.studyProgramId)
+               : null,
             userRepository.findActiveRegion(payload.regionId),
          ]);
          if (
@@ -325,7 +338,7 @@ class UserService {
          ) {
             throw new AppError('Active BINUS university is required', 400);
          }
-         if (!studyProgram) {
+         if (needsStudyProgram && !studyProgram) {
             throw new AppError('Active study program is required', 400);
          }
          if (!region) {

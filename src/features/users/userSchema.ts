@@ -150,25 +150,58 @@ const updateProfileContactShape = {
    lineId: z.string().trim().max(50),
 };
 
-export const UpdateProfileSchema = z.discriminatedUnion('institutionType', [
-   z
-      .object({
-         ...updateProfileContactShape,
-         institutionType: z.literal('BINUS'),
-         universityId: requiredText(255),
-         studyProgramId: requiredText(255),
-         regionId: requiredText(255),
-         nim: BinusNimSchema,
-      })
-      .strict(),
-   z
-      .object({
-         ...updateProfileContactShape,
-         institutionType: z.literal('NON_BINUS'),
-         universityName: requiredText(255),
-         studyProgramName: requiredText(255),
-      })
-      .strict(),
+const updateProfileBinusShape = {
+   ...updateProfileContactShape,
+   institutionType: z.literal('BINUS'),
+   universityId: requiredText(255),
+   regionId: requiredText(255),
+};
+
+const updateProfileNonBinusShape = {
+   ...updateProfileContactShape,
+   institutionType: z.literal('NON_BINUS'),
+   universityName: requiredText(255),
+};
+
+const lecturerShape = {
+   memberType: z.literal('LECTURER'),
+   department: requiredText(255),
+};
+
+const otherShape = {
+   memberType: z.literal('OTHER'),
+   affiliation: requiredText(255),
+};
+
+// Requests without a member type follow the student rules.
+const studentShape = { memberType: z.literal('STUDENT').optional() };
+
+export const UpdateProfileSchema = z.discriminatedUnion('memberType', [
+   z.discriminatedUnion('institutionType', [
+      z
+         .object({
+            ...updateProfileBinusShape,
+            ...studentShape,
+            studyProgramId: requiredText(255),
+            nim: BinusNimSchema,
+         })
+         .strict(),
+      z
+         .object({
+            ...updateProfileNonBinusShape,
+            ...studentShape,
+            studyProgramName: requiredText(255),
+         })
+         .strict(),
+   ]),
+   z.discriminatedUnion('institutionType', [
+      z.object({ ...updateProfileBinusShape, ...lecturerShape }).strict(),
+      z.object({ ...updateProfileNonBinusShape, ...lecturerShape }).strict(),
+   ]),
+   z.discriminatedUnion('institutionType', [
+      z.object({ ...updateProfileBinusShape, ...otherShape }).strict(),
+      z.object({ ...updateProfileNonBinusShape, ...otherShape }).strict(),
+   ]),
 ]);
 
 const relationSchema = z
