@@ -275,7 +275,7 @@ writes to a database, so use a throwaway one.
 | `PUBLIC_EDUCATION_TEST_URL` | Optional: points those tests at a running server, for example `http://localhost:8000/api/public` |
 | `PHASE5_POSTGRES_TEST=true` | Payment tests. Accepts only its own database on port 55435 |
 | `ELECTION_REVISION_DB_TEST=1`, `AUTH_HTTP_REGRESSION=1` | Election and account tests. Accept only their own database on port 55436 |
-| `ALLOW_SEED_CHECK=true` | Lets `node prisma/seed.check.mjs` run the seed twice and compare |
+| `ALLOW_SEED_CHECK=true` | Lets `node prisma/seed.check.mjs` run the seed twice and compare. Works on macOS and Linux, not Windows |
 
 ## Signing in locally
 
