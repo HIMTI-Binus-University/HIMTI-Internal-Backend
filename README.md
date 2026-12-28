@@ -60,9 +60,7 @@ Internal Tools   Registration   Election   Education   HIMTI KIT
 | [Registration](https://github.com/HIMTI-Binus-University/HIMTI-Registration-Frontend) | http://localhost:3001 | Sign-in, sign-up, membership, event sign-up |
 | [Election](https://github.com/HIMTI-Binus-University/HIMTI-Election) | http://localhost:3002 | Sign-in and `/elections` |
 | [Education](https://github.com/HIMTI-Binus-University/Education-Frontend) | http://localhost:3003 | `/public/*` only, without sign-in |
-| [HIMTI KIT](https://github.com/HIMTI-Binus-University/HIMTI-KIT-Frontend) | http://localhost:3001 | `/himti-kit/*` |
-
-HIMTI KIT and Registration both use port 3001, so run one at a time.
+| [HIMTI KIT](https://github.com/HIMTI-Binus-University/HIMTI-KIT-Frontend) | http://localhost:3004 | `/himti-kit/*` |
 
 **A request passes through these steps:**
 

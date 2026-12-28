@@ -199,11 +199,7 @@ export class EligibleAttendeeService {
   async validateAttendee(nim: string) {
     const attendee = await this.attendeeRepository.findByNim(nim);
  
-    if (!attendee) {
-      return { eligible: false };
-    }
- 
-    return { eligible: true, name: attendee.name };
+    return { eligible: attendee !== null };
   }
 }
 

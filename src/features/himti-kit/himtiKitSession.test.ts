@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
@@ -14,16 +15,49 @@ import {
    setKitSessionCookie,
    verifyKitSessionToken,
 } from './himtiKitSession.js';
+import { EligibleAttendeeController } from './himtiKitController.js';
+import type { EligibleAttendeeRepository } from './himtiKitRepository.js';
+import { EligibleAttendeeService } from './himtiKitService.js';
 
 process.env.BETTER_AUTH_SECRET ||= 'test-secret-for-himti-kit-session';
+// Would take priority over the secret the tests sign with.
+delete process.env.HIMTI_KIT_SESSION_SECRET;
 
-const identity = { nim: '2501234567', name: 'Budi Santoso' };
+const identity = { nim: '2501234567' };
+const attendee = { id: 'attendee-1', nim: identity.nim, name: 'Test Attendee' };
+
+const decodePayload = (token: string) =>
+   JSON.parse(
+      Buffer.from(token.split('.')[0]!, 'base64url').toString('utf8'),
+   ) as Record<string, unknown>;
+
+// Builds a cookie in the earlier format, whose payload also carried a name.
+const createEarlierToken = (exp: number) => {
+   const key = createHmac('sha256', process.env.BETTER_AUTH_SECRET!)
+      .update('himti-kit-session:v1')
+      .digest('hex');
+   const encoded = Buffer.from(
+      JSON.stringify({ nim: attendee.nim, name: attendee.name, exp }),
+   ).toString('base64url');
+   const signature = createHmac('sha256', key).update(encoded).digest('base64url');
+   return `${encoded}.${signature}`;
+};
 
 describe('HIMTI Kit session token', () => {
    it('round-trips a signed token', () => {
-      const payload = verifyKitSessionToken(createKitSessionToken(identity));
-      assert.equal(payload?.nim, identity.nim);
-      assert.equal(payload?.name, identity.name);
+      const token = createKitSessionToken(identity);
+      assert.equal(verifyKitSessionToken(token)?.nim, identity.nim);
+      assert.deepEqual(Object.keys(decodePayload(token)).sort(), ['exp', 'nim']);
+   });
+
+   it('accepts earlier tokens until they expire, without their name', () => {
+      const exp = 1_800_000_000;
+      const token = createEarlierToken(exp);
+      assert.deepEqual(verifyKitSessionToken(token, new Date((exp - 1) * 1000)), {
+         nim: attendee.nim,
+         exp,
+      });
+      assert.equal(verifyKitSessionToken(token, new Date(exp * 1000)), null);
    });
 
    it('expires after exactly 7 days', () => {
@@ -40,7 +74,7 @@ describe('HIMTI Kit session token', () => {
       const token = createKitSessionToken(identity);
       const [encoded, signature] = token.split('.');
       const forged = Buffer.from(
-         JSON.stringify({ nim: 'attacker', name: 'x', exp: 9999999999 }),
+         JSON.stringify({ nim: 'attacker', exp: 9999999999 }),
       ).toString('base64url');
       assert.equal(verifyKitSessionToken(`${forged}.${signature}`), null);
       assert.equal(verifyKitSessionToken(`${encoded}.${signature}x`), null);
@@ -78,6 +112,13 @@ describe('HIMTI Kit session HTTP behaviour', () => {
          setKitSessionCookie(res, identity);
          res.json({ ok: true });
       });
+      const repository = {
+         findByNim: async (nim: string) => (nim === attendee.nim ? attendee : null),
+      } as unknown as EligibleAttendeeRepository;
+      const controller = new EligibleAttendeeController(
+         new EligibleAttendeeService(repository),
+      );
+      app.get('/attendees/validate/:nim', controller.validateAttendee);
       app.get('/session', kitSessionStatus);
       app.post('/logout', kitSessionLogout);
       app.get('/protected', requireKitAccess, (_req, res) => {
@@ -109,6 +150,48 @@ describe('HIMTI Kit session HTTP behaviour', () => {
       }
    });
 
+   it('validates a listed NIM with only eligible, and a cookie without a name', async () => {
+      const response = await fetch(`${base}/attendees/validate/${attendee.nim}`);
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), {
+         success: true,
+         data: { eligible: true },
+      });
+      const token = readCookie(
+         response.headers.get('set-cookie')?.split(';')[0],
+         KIT_SESSION_COOKIE,
+      );
+      assert.ok(token);
+      const payload = decodePayload(token);
+      assert.deepEqual(Object.keys(payload).sort(), ['exp', 'nim']);
+      assert.equal(payload.nim, attendee.nim);
+   });
+
+   it('validates an unlisted NIM as not eligible, without a cookie', async () => {
+      const response = await fetch(`${base}/attendees/validate/0000000000`);
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), {
+         success: true,
+         data: { eligible: false },
+      });
+      assert.equal(response.headers.get('set-cookie'), null);
+   });
+
+   it('keeps earlier cookies working without returning their name', async () => {
+      const exp = Math.floor(Date.now() / 1000) + 3600;
+      const headers = { cookie: `${KIT_SESSION_COOKIE}=${createEarlierToken(exp)}` };
+
+      const protectedResponse = await fetch(`${base}/protected`, { headers });
+      assert.equal(protectedResponse.status, 200);
+
+      const status = await fetch(`${base}/session`, { headers });
+      assert.equal(status.status, 200);
+      assert.deepEqual(await status.json(), {
+         success: true,
+         data: { nim: attendee.nim, expiresAt: exp * 1000 },
+      });
+   });
+
    it('lets a valid session through and reports the identity', async () => {
       const login = await fetch(`${base}/login`);
       const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0];
@@ -120,7 +203,7 @@ describe('HIMTI Kit session HTTP behaviour', () => {
       assert.equal(status.status, 200);
       const body = await status.json();
       assert.equal(body.data.nim, identity.nim);
-      assert.equal(body.data.name, identity.name);
+      assert.deepEqual(Object.keys(body.data).sort(), ['expiresAt', 'nim']);
    });
 
    it('logout clears the cookie', async () => {

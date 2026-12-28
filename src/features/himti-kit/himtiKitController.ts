@@ -221,7 +221,7 @@ export class EligibleAttendeeController {
       const result = await this.attendeeService.validateAttendee(nim);
       res.set('Cache-Control', 'no-store');
       if (result.eligible) {
-        setKitSessionCookie(res, { nim, name: result.name ?? '' });
+        setKitSessionCookie(res, { nim });
       }
       res.status(200).json({ success: true, data: result });
     } catch (error) {
